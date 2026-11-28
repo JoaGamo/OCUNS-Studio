@@ -4,7 +4,7 @@ OCUNS Studio es un simulador interactivo de Organización y Arquitectura de Comp
 
 Permite escribir código ensamblador, ensamblarlo en memoria, ejecutar cada instrucción paso a paso por micro-fase, inspeccionar registros y RAM en tiempo real, y observar la actividad de los buses en el camino de datos.
 
-![OCUNS Studio: simulador, ensamblador y debugger de la arquitectura OCUNS, 100% client-side](public/og-image.png)
+![OCUNS Studio: simulador, ensamblador y debugger para Arquitectura de Computadoras](public/og-image.png)
 
 ## Base teórica
 
