@@ -483,11 +483,12 @@ a {
 /* Bottom attribution footer */
 .ocuns-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px 8px;
   min-width: 0;
-  padding: 6px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--line-hairline);
   background-color: var(--bench-bg);
   color: var(--ink-etched);
@@ -495,17 +496,21 @@ a {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .ocuns-footer__cube {
-  display: block;
-  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
 }
 
 .ocuns-footer__copy {
   margin: 0;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 .ocuns-footer__link {
@@ -525,27 +530,6 @@ a {
   outline: 2px solid var(--bus-addr);
   outline-offset: 2px;
   color: var(--bus-addr-bright);
-}
-
-@media (max-width: 700px) {
-  .ocuns-footer {
-    gap: 5px;
-    padding: 6px 8px;
-    font-size: 0.625rem;
-    letter-spacing: 0;
-  }
-}
-
-@media (max-width: 360px) {
-  .ocuns-footer {
-    padding: 8px 10px;
-    white-space: normal;
-  }
-
-  .ocuns-footer__copy {
-    white-space: normal;
-    line-height: 1.45;
-  }
 }
 
 /* Datapath Board & SVG Styling */
