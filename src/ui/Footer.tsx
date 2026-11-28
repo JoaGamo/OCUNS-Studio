@@ -1,3 +1,7 @@
+/// <reference types="vite/client" />
+import { useCallback, useRef, useState } from 'react';
+import { useDismissablePopover } from '../hooks/usePrivacyPopover';
+
 export const GITHUB_URL = 'https://github.com/JoaGamo';
 export const PAPER_URL = 'https://sedici.unlp.edu.ar/handle/10915/18714';
 export const FOOTER_PREFIX = 'Hecho por ';
@@ -8,9 +12,44 @@ export const PAPER_LABEL = 'CACIC 2011';
 export const YEAR = '2026';
 export const FOOTER_TEXT = `${FOOTER_PREFIX}${AUTHOR}${FOOTER_SUFFIX}${FOOTER_SEPARATOR}${PAPER_LABEL}${FOOTER_SEPARATOR}${YEAR}`;
 
+const ANALYTICS_ENABLED = !!(
+  import.meta.env.VITE_UMAMI_SCRIPT_URL && import.meta.env.VITE_UMAMI_ID
+);
+
 export default function Footer() {
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  const closePrivacy = useCallback(() => {
+    setPrivacyOpen(false);
+  }, []);
+
+  const togglePrivacy = useCallback(() => {
+    setPrivacyOpen((prev) => !prev);
+  }, []);
+
+  useDismissablePopover(
+    ANALYTICS_ENABLED && privacyOpen,
+    closePrivacy,
+    buttonRef,
+    popoverRef,
+  );
+
   return (
     <footer data-testid="ocuns-footer" className="ocuns-footer">
+      {ANALYTICS_ENABLED && (
+        <div
+          ref={popoverRef}
+          id="ocuns-privacy-popover"
+          role="note"
+          data-testid="ocuns-privacy-popover"
+          className="ocuns-footnote-popover"
+          hidden={!privacyOpen}
+        >
+          Este sitio cuenta visitas de forma anónima, sin cookies ni datos personales. Las estadísticas se guardan en un servidor propio y no se comparten con terceros.
+        </div>
+      )}
       <p className="ocuns-footer__copy">
         <svg
           data-testid="ocuns-footer-cube"
@@ -129,6 +168,22 @@ export default function Footer() {
         </a>
         {FOOTER_SEPARATOR}
         {YEAR}
+        {ANALYTICS_ENABLED && (
+          <>
+            {FOOTER_SEPARATOR}
+            <button
+              ref={buttonRef}
+              type="button"
+              data-testid="ocuns-privacy-button"
+              aria-expanded={privacyOpen}
+              aria-controls="ocuns-privacy-popover"
+              className="ocuns-footnote-button"
+              onClick={togglePrivacy}
+            >
+              Privacidad
+            </button>
+          </>
+        )}
       </p>
     </footer>
   );
