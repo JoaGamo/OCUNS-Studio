@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: OCUNS Studio",
+  "extensions": {
+    "colorMeta": {
+      "bus-addr": { "role": "status", "displayName": "Phosphor Amber — address bus", "purpose": "Address bus pulses, current instruction row, PC pointer" },
+      "bus-data": { "role": "status", "displayName": "Phosphor Cyan — data bus", "purpose": "Data bus pulses and transported byte values" },
+      "bus-ctrl": { "role": "status", "displayName": "Phosphor Magenta — control bus", "purpose": "Control signals and decode activity" },
+      "bench-bg": { "role": "neutral", "displayName": "Graphite Bench", "purpose": "Page ground" },
+      "ink-primary": { "role": "neutral", "displayName": "Etched White", "purpose": "Primary readout text" }
+    },
+    "typographyMeta": {
+      "numeric": { "displayName": "Instrument Numerals", "purpose": "Addresses, bytes, register values and cycle counts; tabular-nums is mandatory." },
+      "label": { "displayName": "Etched Label", "purpose": "Small-caps panel labels and bus legends." }
+    },
+    "shadows": [
+      { "name": "recess", "value": "inset 0 1px 0 rgba(255,255,255,0.07), inset 0 -1px 0 rgba(0,0,0,0.55)", "purpose": "Sockets and readouts sunk into the bench." },
+      { "name": "panel-lift", "value": "0 2px 10px rgba(0,0,0,0.45)", "purpose": "Panel above the bench ground." }
+    ],
+    "motion": [
+      { "name": "bus-pulse", "value": "900ms linear", "purpose": "Particles travelling address/data/control paths; only at <= 10 Hz or in step mode." },
+      { "name": "ease-instrument", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Exponential ease-out for state highlights; disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "0px" },
+      { "name": "tablet", "value": "700px" },
+      { "name": "desktop", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Assemble & Load — the only primary action on the rail.",
+      "html": "<button class=\"inst-btn inst-btn--primary\" data-testid=\"ocuns-btn-assemble\">ASSEMBLE &amp; LOAD</button>",
+      "css": ".inst-btn--primary { background:#2c2110; color:#ffcb6b; border:1px solid #5e4112; border-radius:2px; height:32px; padding:0 10px; font:600 11px/1 'IBM Plex Sans',sans-serif; letter-spacing:.09em; text-transform:uppercase } .inst-btn--primary:hover:not(:disabled) { background:#3b2b14 } .inst-btn--primary:focus-visible { outline:2px solid #f5a623; outline-offset:2px }"
+    },
+    {
+      "name": "Control Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Clock and stepping keys; disabled state is muted, never hidden.",
+      "html": "<button class=\"inst-btn\" data-testid=\"ocuns-btn-step-micro\">STEP µ</button>",
+      "css": ".inst-btn { background:#212936; color:#eef2f7; border:1px solid #3a4659; border-radius:2px; height:32px; padding:0 10px } .inst-btn:disabled { background:#141920; color:#5d697a; cursor:not-allowed }"
+    },
+    {
+      "name": "Socket Readout",
+      "kind": "custom",
+      "refersTo": "socket-readout",
+      "description": "Recessed hex readout for PC, IR and bus values.",
+      "html": "<span class=\"socket-readout\">0x2A</span>",
+      "css": ".socket-readout { background:#090b0e; color:#eef2f7; border-radius:2px; padding:4px 8px; font:500 13px/1 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(0,0,0,.55) }"
+    },
+    {
+      "name": "RAM Cell",
+      "kind": "custom",
+      "refersTo": "ram-cell",
+      "description": "Clickable 16x16 memory cell; semantic badges win over stack overlay.",
+      "html": "<button class=\"ram-cell\" data-testid=\"ocuns-ram-0x00\">00</button>",
+      "css": ".ram-cell { background:#0f1319; color:#eef2f7; border-radius:1px; font:500 10px/1 'JetBrains Mono',monospace; font-variant-numeric:tabular-nums } .ram-cell[data-pc] { background:rgba(245,166,35,.26) } .ram-cell[data-io] { outline:1px solid #22d3ee }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bench Instrument",
+    "overview": "OCUNS Studio is a bench instrument, not a dashboard. Every visual decision makes the path of a value legible: register file, bus, ALU, memory cell. Near-black graphite, machined seams and three phosphor bus colors carry real signal meaning. Motion is clock-synced information, never decoration.",
+    "keyCharacteristics": ["High-contrast readouts", "Three meaningful bus colors", "Four-nibble IR", "Clock-synced pulses"],
+    "rules": [
+      { "name": "Color means signal", "body": "Amber is address, cyan is data, magenta is control. Never reuse these hues for decoration.", "section": "colors" },
+      { "name": "Numerals are measurements", "body": "All numeric readouts use monospace tabular figures; no proportional digits in data views.", "section": "typography" },
+      { "name": "Motion follows the clock", "body": "Pulses only at <= 10 Hz or in step mode; static highlight otherwise.", "section": "elevation" }
+    ],
+    "dos": ["Do expose a data-testid for every control", "Do keep focus rings visible", "Do respect prefers-reduced-motion"],
+    "donts": ["Don't use rounded-card dashboard grids", "Don't use gradient text or generic kicker labels", "Don't animate at high clock frequencies"]
+  }
+}
