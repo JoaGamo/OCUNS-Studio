@@ -21,6 +21,7 @@ export interface ControlBarProps {
   onSelectPreset: (presetId: string) => void;
   onAssemble: () => void;
   onReset: () => void;
+  onOpenGuide: () => void;
   onStepBackMicro: () => void;
   onStepBackInst: () => void;
   onStepMicro: () => void;
@@ -83,6 +84,7 @@ export default function ControlBar(props: ControlBarProps) {
     onSelectPreset,
     onAssemble,
     onReset,
+    onOpenGuide,
     onStepBackMicro,
     onStepBackInst,
     onStepMicro,
@@ -174,6 +176,32 @@ export default function ControlBar(props: ControlBarProps) {
             />
           </svg>
           <span>Reiniciar</span>
+        </button>
+
+        <button
+          type="button"
+          data-testid="ocuns-btn-guide"
+          className="inst-btn"
+          onClick={onOpenGuide}
+          title="Abrir guía rápida de uso"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.5" />
+            <path
+              d="M6.2 6.2a1.9 1.9 0 0 1 3.6.7c0 1.2-1.8 1.4-1.8 2.6"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M8 11.75v.05"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>¿Cómo usar?</span>
         </button>
       </div>
 
