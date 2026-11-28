@@ -16,7 +16,7 @@ Visible controls and stable selectors:
 | Run / Pause | `ocuns-btn-run` | Toggles continuous stepping at the selected frequency. Label changes Run ↔ Pause; `aria-pressed` reflects state. |
 | Clock select | `ocuns-clock-select` | Values 1, 2, 5, 10, 50, 100, 500, 1000, instant. |
 | Phase indicator | `ocuns-phase` | Text one of FETCH_L, FETCH_H, DECODE, EXEC, WB; active segment highlighted. |
-| Cycle counter | `ocuns-cycle-count` | Integer number of committed micro-phases. |
+| Cycle counter | `ocuns-cycle-count` | Integer number of completed instructions (incremented once per 5 micro-phases). |
 | Status | `ocuns-status` | RUNNING, HALTED, WAITING_INPUT or ERROR. |
 | I/O port select | `ocuns-io-port` | `0xFF`, `0xFE`, `off`. |
 

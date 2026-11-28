@@ -20,16 +20,6 @@ import Registers from './ui/Registers';
 import Relocation from './ui/Relocation';
 import Symbols from './ui/Symbols';
 
-interface MutableCpuInternals {
-  regs: Uint8Array;
-  mem: Uint8Array;
-  ioQueue: number[];
-}
-
-function getCpuInternals(cpu: Cpu): MutableCpuInternals {
-  return cpu as unknown as MutableCpuInternals;
-}
-
 function parseUserByte(raw: string): number | null {
   const trimmed = raw.trim();
   if (trimmed.length === 0) return null;
@@ -199,7 +189,12 @@ export default function App() {
     let lastTrace: MicroStepTrace | null = null;
     for (let i = 0; i < INSTANT_STEP_GUARD; i++) {
       const current = cpu.getState();
-      if (current.status !== 'RUNNING') break;
+      if (
+        current.status !== 'RUNNING' &&
+        !(current.status === 'WAITING_INPUT' && current.ioQueue.length > 0)
+      ) {
+        break;
+      }
       const traces = cpu.stepInstruction();
       if (traces.length > 0) {
         lastTrace = traces[traces.length - 1];
@@ -253,6 +248,8 @@ export default function App() {
     setRelocationBase(0);
     setRfWarning(null);
     cpu.setIoPort(chosen.ioPort);
+    cpu.clearQueue();
+    setIoQueueText('');
     setCpuState(cpu.getState());
   };
 
@@ -262,6 +259,8 @@ export default function App() {
     setResumeAfterInput(false);
     setRfWarning(null);
     cpu.reset();
+    cpu.clearQueue();
+    setIoQueueText('');
     syncFromCpu(null);
   };
 
@@ -333,7 +332,7 @@ export default function App() {
     if (cpuState.status === 'HALTED' || cpuState.status === 'ERROR') {
       return;
     }
-    if (cpuState.status === 'WAITING_INPUT') {
+    if (cpuState.status === 'WAITING_INPUT' && cpuState.ioQueue.length === 0) {
       setResumeAfterInput(true);
       return;
     }
@@ -379,10 +378,9 @@ export default function App() {
       return;
     }
     setRfWarning(null);
-    const internals = getCpuInternals(cpu);
-    internals.regs[idx] = wrap8(value);
-    internals.regs[ZERO_REG] = 0;
+    cpu.setRegister(idx, value);
     setCpuState(cpu.getState());
+    setCanStepBack(cpu.getHistoryLength() > 0);
   };
 
   const handleAttemptRfEdit = (attemptedRaw: string) => {
@@ -393,9 +391,9 @@ export default function App() {
   };
 
   const handleEditRamByte = (address: number, value: number) => {
-    const internals = getCpuInternals(cpu);
-    internals.mem[wrap8(address)] = wrap8(value);
+    cpu.setMemoryByte(address, value);
     setCpuState(cpu.getState());
+    setCanStepBack(cpu.getHistoryLength() > 0);
   };
 
   const handleSubmitIoInput = () => {
@@ -436,8 +434,7 @@ export default function App() {
 
   const handleChangeIoQueueText = (nextText: string) => {
     setIoQueueText(nextText);
-    const internals = getCpuInternals(cpu);
-    internals.ioQueue.length = 0;
+    const parsedValues: number[] = [];
 
     const parts = nextText
       .split(',')
@@ -447,9 +444,10 @@ export default function App() {
     for (const part of parts) {
       const parsed = parseUserByte(part);
       if (parsed !== null) {
-        cpu.queueInput(wrap8(parsed));
+        parsedValues.push(wrap8(parsed));
       }
     }
+    cpu.setQueue(parsedValues);
     setCpuState(cpu.getState());
   };
 
@@ -470,7 +468,7 @@ export default function App() {
       assemblyResult.relocations,
       relocationBase,
     );
-    const startOrigin = relocationBase;
+    const startOrigin = wrap8(relocationBase + computeProgramOrigin(assemblyResult));
     cpu.loadImage(
       startOrigin === 0 ? relocated.image : relocated.image.subarray(startOrigin),
       startOrigin,

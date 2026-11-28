@@ -236,6 +236,7 @@ export class Cpu {
     this.decoded = null;
     this.execResult = null;
     this.pendingIo = null;
+    this.ioQueue = [];
     this.outputs = [];
     this.events = [];
     this.warnings = [];
@@ -336,6 +337,7 @@ export class Cpu {
     if (this.status !== 'WAITING_INPUT' || this.pendingIo === null) {
       return false;
     }
+    this.pushHistory(this.captureSnapshot());
     const byte = wrap8(value);
     const pending = this.pendingIo;
     this.execResult = {
@@ -357,6 +359,25 @@ export class Cpu {
 
   queueInput(value: number): void {
     this.ioQueue.push(wrap8(value));
+  }
+
+  clearQueue(): void {
+    this.ioQueue = [];
+  }
+
+  setQueue(values: readonly number[]): void {
+    this.ioQueue = values.map((value) => wrap8(value));
+  }
+
+  setRegister(reg: number, value: number): void {
+    this.pushHistory(this.captureSnapshot());
+    this.writeReg(reg, value);
+    this.regs[ZERO_REG] = 0;
+  }
+
+  setMemoryByte(address: number, value: number): void {
+    this.pushHistory(this.captureSnapshot());
+    this.mem[wrap8(address)] = wrap8(value);
   }
 
   getOutputs(): IoOutput[] {

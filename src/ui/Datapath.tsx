@@ -252,7 +252,7 @@ export default function Datapath({
         <svg
           className="datapath-svg"
           viewBox="0 0 880 556"
-          role="img"
+          role="group"
           aria-label="Diagrama interactivo del camino de datos de la CPU OCUNS"
         >
           {/* Machined board perimeter & mounting screws */}

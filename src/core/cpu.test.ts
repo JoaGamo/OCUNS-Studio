@@ -574,4 +574,115 @@ describe('Cpu core semantics', () => {
       expect(regs[6], 'xor 0xF0 ^ 0x25 === 0xD5').toBe(0xD5);
     });
   });
+
+  describe('11. Public mutation API, queue lifecycle, and non-zero origin loading', () => {
+    it('reset() and clearQueue() clear queued I/O input', () => {
+      const cpu = new Cpu();
+      cpu.loadImage(packProgram([encodeIII(OPCODES.hlt)]), 0x00);
+      cpu.queueInput(0x11);
+      cpu.queueInput(0x22);
+      expect(cpu.getState().ioQueue, 'queued inputs must appear in state').toEqual([0x11, 0x22]);
+
+      cpu.reset();
+      expect(cpu.getState().ioQueue, 'reset() must empty ioQueue').toEqual([]);
+
+      cpu.queueInput(0x33);
+      cpu.clearQueue();
+      expect(cpu.getState().ioQueue, 'clearQueue() must empty ioQueue').toEqual([]);
+    });
+
+    it('setQueue() replaces existing queued values rather than appending and wraps to 0..255', () => {
+      const cpu = new Cpu();
+      cpu.queueInput(0xAA);
+      cpu.queueInput(0xBB);
+      cpu.setQueue([0x101, -1, 0x2A]);
+
+      expect(cpu.getState().ioQueue, 'setQueue() must replace and normalize to bytes').toEqual([
+        0x01,
+        0xFF,
+        0x2A,
+      ]);
+    });
+
+    it('setRegister() and setMemoryByte() push undoable snapshots and preserve RF === 0 with warning', () => {
+      const cpu = new Cpu();
+      cpu.loadImage(packProgram([encodeIII(OPCODES.hlt)]), 0x00);
+
+      cpu.setRegister(2, 0x1AB);
+      expect(cpu.getState().regs[2], 'setRegister must normalize value to 8 bits').toBe(0xAB);
+      expect(cpu.stepBackMicro(), 'stepBackMicro must undo setRegister').toBe(true);
+      expect(cpu.getState().regs[2], 'R2 must be restored to 0 after undo').toBe(0x00);
+
+      cpu.setRegister(ZERO_REG, 0x55);
+      expect(cpu.getState().regs[ZERO_REG], 'RF must remain 0 after setRegister(RF, ...)').toBe(0);
+      expect(cpu.getWarnings().length, 'setRegister(RF, ...) must emit a warning').toBe(1);
+      const events = cpu.drainEvents();
+      expect(
+        events.some((ev) => ev.kind === 'warning' && ev.value === 0x55),
+        'setRegister(RF, ...) must emit a pedagogical warning event',
+      ).toBe(true);
+      expect(cpu.stepBackMicro(), 'stepBackMicro must undo setRegister(RF, ...)').toBe(true);
+      expect(cpu.getWarnings().length, 'warning history must be restored after undo').toBe(0);
+      expect(cpu.getState().regs[ZERO_REG], 'RF remains 0 after undo').toBe(0);
+
+      cpu.setMemoryByte(0x20, 0x1CD);
+      expect(cpu.getState().mem[0x20], 'setMemoryByte must normalize byte to 8 bits').toBe(0xCD);
+      expect(cpu.stepBackMicro(), 'stepBackMicro must undo setMemoryByte').toBe(true);
+      expect(cpu.getState().mem[0x20], 'mem[0x20] must be restored to 0 after undo').toBe(0x00);
+    });
+
+    it('supplyInput() pushes history so stepBackMicro() returns to WAITING_INPUT', () => {
+      const cpu = new Cpu({ ioPort: 0xFF });
+      const prog = [
+        encodeI(OPCODES.load, 4, ZERO_REG, -1), // load R4, -1(RF) -> EA = 0xFF
+        encodeIII(OPCODES.hlt),
+      ];
+      cpu.loadImage(packProgram(prog), 0x00);
+
+      cpu.stepMicro(); // FETCH_LOW
+      cpu.stepMicro(); // FETCH_HIGH
+      cpu.stepMicro(); // DECODE
+      cpu.stepMicro(); // EXECUTE -> WAITING_INPUT
+      expect(cpu.getState().status, 'CPU must be WAITING_INPUT before supplyInput').toBe(
+        'WAITING_INPUT',
+      );
+
+      expect(cpu.supplyInput(0x37), 'supplyInput(0x37) must succeed').toBe(true);
+      expect(cpu.getState().status, 'status becomes RUNNING after supplyInput').toBe('RUNNING');
+      expect(cpu.getState().phase, 'phase advances to WRITEBACK after supplyInput').toBe(
+        'WRITEBACK',
+      );
+
+      expect(cpu.stepBackMicro(), 'stepBackMicro must undo supplyInput').toBe(true);
+      const rewound = cpu.getState();
+      expect(rewound.status, 'rewound status must return to WAITING_INPUT').toBe('WAITING_INPUT');
+      expect(rewound.phase, 'rewound phase must return to EXECUTE').toBe('EXECUTE');
+      expect(rewound.regs[4], 'R4 remains unwritten after rewind').toBe(0);
+
+      expect(cpu.supplyInput(0x42), 'CPU must accept a new supplyInput after rewind').toBe(true);
+      cpu.stepMicro(); // WRITEBACK
+      expect(cpu.getState().regs[4], 'WRITEBACK must commit newly supplied value 0x42').toBe(0x42);
+    });
+
+    it('loadImage(image.subarray(0x10), 0x10) starts PC at 0x10 and executes the instruction at 0x10', () => {
+      const cpu = new Cpu();
+      const image = new Uint8Array(RAM_SIZE);
+      writeWordAt(image, 0x00, encodeII(OPCODES.lda, 1, 0xEE));
+      writeWordAt(image, 0x10, encodeII(OPCODES.lda, 1, 0x77));
+      writeWordAt(image, 0x12, encodeIII(OPCODES.hlt));
+
+      cpu.loadImage(image.subarray(0x10), 0x10);
+      const initial = cpu.getState();
+      expect(initial.pc, 'initial PC must start at origin 0x10').toBe(0x10);
+      expect(initial.mem[0x10], 'low byte at 0x10 must match lda immediate 0x77').toBe(0x77);
+      expect(initial.mem[0x11], 'high byte at 0x11 must match lda R1 opcode 0x81').toBe(0x81);
+      expect(initial.mem[0x00], 'bytes prior to origin 0x10 must stay 0').toBe(0x00);
+
+      cpu.run('instant');
+      const finalState = cpu.getState();
+      expect(finalState.status, 'CPU must halt after executing from origin 0x10').toBe('HALTED');
+      expect(finalState.regs[1], 'R1 must receive 0x77 from the instruction at 0x10').toBe(0x77);
+      expect(finalState.pc, 'PC must advance past hlt at 0x12 to 0x14').toBe(0x14);
+    });
+  });
 });
