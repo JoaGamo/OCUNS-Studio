@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="OCUNS Studio">
+  <rect x="1" y="1" width="62" height="62" rx="2" fill="#0b0d10" stroke="#27303d" stroke-width="2"/>
+  <!-- Address bus rail (amber) -->
+  <rect x="8" y="10" width="48" height="4" rx="1" fill="#f5a623"/>
+  <rect x="21" y="14" width="4" height="8" fill="#f5a623"/>
+  <!-- Data bus rail (cyan) -->
+  <rect x="8" y="50" width="48" height="4" rx="1" fill="#22d3ee"/>
+  <rect x="39" y="42" width="4" height="8" fill="#22d3ee"/>
+  <!-- Central CPU socket -->
+  <rect x="12" y="21" width="40" height="22" rx="2" fill="#12161c" stroke="#3a4659" stroke-width="2"/>
+  <!-- Recessed signal indicators -->
+  <rect x="18" y="27" width="10" height="10" rx="1" fill="#f5a623"/>
+  <rect x="30" y="31" width="4" height="2" fill="#ec4899"/>
+  <rect x="36" y="27" width="10" height="10" rx="1" fill="#22d3ee"/>
+</svg>
