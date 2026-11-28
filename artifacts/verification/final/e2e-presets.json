@@ -1,0 +1,35 @@
+{
+  "results": {
+    "adder": {
+      "status": "HALTED",
+      "io": "IDLE",
+      "out": "#1\n0x0C\n12\n12\n\u00b7",
+      "cyc": "14"
+    },
+    "multiply": {
+      "status": "HALTED",
+      "io": "IDLE",
+      "out": "#1\n0x2A\n42\n42\n'*'",
+      "cyc": "29"
+    },
+    "stack-subroutine": {
+      "status": "HALTED",
+      "io": "IDLE",
+      "out": "#1\n0x14\n20\n20\n\u00b7",
+      "cyc": "19"
+    },
+    "recursive-countdown": {
+      "status": "HALTED",
+      "io": "IDLE",
+      "out": "#1\n0x04\n4\n4\n\u00b7\n#2\n0x03\n3\n3\n\u00b7\n#3\n0x02\n2\n2\n\u00b7\n#4\n0x01\n1\n1\n\u00b7\n#5\n0x42\n66\n66\n'B'",
+      "cyc": "53"
+    },
+    "relocation-demo": {
+      "status": "HALTED",
+      "io": "IDLE",
+      "out": "#1\n0x2A\n42\n42\n'*'",
+      "cyc": "9"
+    }
+  },
+  "errors": []
+}

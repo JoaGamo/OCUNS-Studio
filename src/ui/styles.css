@@ -1,0 +1,718 @@
+@import "tailwindcss";
+
+:root {
+  /* Graphite bench & brushed-metal panels */
+  --bench-bg: #0b0d10;
+  --bench-recess: #090b0e;
+  --panel-bg: #12161c;
+  --panel-header: #171c24;
+  --panel-elevated: #1d242e;
+  --control-face: #212936;
+  --control-hover: #2a3444;
+  --control-active: #181e28;
+
+  /* Hairline rules & machined bevels */
+  --line-hairline: #27303d;
+  --line-strong: #3a4659;
+  --bevel-top: rgba(255, 255, 255, 0.07);
+  --bevel-bottom: rgba(0, 0, 0, 0.55);
+
+  /* High-contrast typography inks (WCAG AA+) */
+  --ink-primary: #eef2f7;
+  --ink-secondary: #a8b5c7;
+  --ink-etched: #8d9cb0;
+  --ink-disabled: #5d697a;
+
+  /* Signal bus phosphor palette */
+  --bus-addr: #f5a623;
+  --bus-addr-bright: #ffcb6b;
+  --bus-addr-dim: #5e4112;
+  --bus-addr-tint: rgba(245, 166, 35, 0.14);
+
+  --bus-data: #22d3ee;
+  --bus-data-bright: #7ee8fa;
+  --bus-data-dim: #114b57;
+  --bus-data-tint: rgba(34, 211, 238, 0.14);
+
+  --bus-ctrl: #ec4899;
+  --bus-ctrl-bright: #f77ebc;
+  --bus-ctrl-dim: #5a1c3c;
+  --bus-ctrl-tint: rgba(236, 72, 153, 0.14);
+
+  /* Machine status indicators */
+  --status-running: #34d399;
+  --status-halted: #94a3b8;
+  --status-waiting: #f5a623;
+  --status-error: #f87171;
+
+  /* Typography */
+  --font-ui: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Fira Code", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Radii & motion */
+  --chamfer: 2px;
+  --dp-pulse-ms: 420ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bench-bg);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  caret-color: var(--bus-addr);
+}
+
+::selection {
+  background-color: rgba(245, 166, 35, 0.3);
+  color: var(--ink-primary);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bus-addr);
+  outline-offset: 2px;
+}
+
+/* Custom graphite scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) var(--bench-recess);
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--bench-recess);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 1px solid var(--bench-recess);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #4e5e75;
+}
+
+/* Numerals & etched hardware labels */
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.etched-label {
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-etched);
+  user-select: none;
+}
+
+/* Brushed metal panel surface */
+.brushed-surface {
+  background-color: var(--panel-header);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.012) 0px,
+    rgba(255, 255, 255, 0.012) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  box-shadow: inset 0 1px 0 var(--bevel-top);
+}
+
+/* Recessed instrument socket */
+.socket-readout {
+  background-color: var(--bench-recess);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--chamfer);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.78);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Main viewport workbench shell */
+.bench-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background-color: var(--bench-bg);
+}
+
+/* Top instrument control rail */
+.control-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.control-rail__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-rail__divider {
+  width: 1px;
+  height: 26px;
+  background-color: var(--line-hairline);
+  margin: 0 2px;
+}
+
+.brand-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line-hairline);
+}
+
+.brand-plate__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.brand-plate__rev {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--bus-addr);
+  border: 1px solid var(--bus-addr-dim);
+  background-color: var(--bus-addr-tint);
+  padding: 1px 5px;
+  border-radius: var(--chamfer);
+}
+
+/* Machined tactile pushbuttons & selects */
+.inst-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--chamfer);
+  border: 1px solid var(--line-strong);
+  background-color: var(--control-face);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 var(--bevel-top),
+    0 1px 2px var(--bevel-bottom);
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 80ms ease-out;
+}
+
+.inst-btn:hover:not(:disabled) {
+  background-color: var(--control-hover);
+  border-color: #506078;
+}
+
+.inst-btn:active:not(:disabled) {
+  background-color: var(--control-active);
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.inst-btn:disabled {
+  background-color: #141920;
+  border-color: var(--line-hairline);
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.inst-btn--primary {
+  background-color: #2c2110;
+  border-color: var(--bus-addr);
+  color: var(--bus-addr-bright);
+}
+
+.inst-btn--primary:hover:not(:disabled) {
+  background-color: #3a2b13;
+  border-color: var(--bus-addr-bright);
+  color: #ffe2a8;
+}
+
+.inst-btn--run {
+  min-width: 82px;
+  border-color: #2c6d56;
+  background-color: #132821;
+  color: #6ee7b7;
+}
+
+.inst-btn--run:hover:not(:disabled) {
+  background-color: #19382d;
+  border-color: var(--status-running);
+}
+
+.inst-btn--running {
+  border-color: var(--bus-addr);
+  background-color: #31230f;
+  color: var(--bus-addr-bright);
+}
+
+.inst-btn--running:hover:not(:disabled) {
+  background-color: #402e13;
+  border-color: var(--bus-addr-bright);
+}
+
+.inst-select {
+  min-height: 32px;
+  padding: 0 24px 0 8px;
+  border-radius: var(--chamfer);
+  border: 1px solid var(--line-strong);
+  background-color: var(--bench-recess);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.inst-select:hover {
+  border-color: #506078;
+}
+
+.inst-select--label {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  max-width: 195px;
+}
+
+/* Illuminated 5-segment micro-phase strip */
+.phase-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--bench-recess);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--chamfer);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.78);
+}
+
+.phase-seg {
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-etched);
+  background-color: #11151b;
+  border: 1px solid transparent;
+  border-radius: 1px;
+}
+
+.phase-seg--active {
+  color: #0b0d10;
+  background-color: var(--bus-addr);
+  border-color: var(--bus-addr-bright);
+  font-weight: 700;
+}
+
+.phase-readout {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bus-addr-bright);
+  letter-spacing: 0.04em;
+}
+
+/* Telemetry sockets in control bar */
+.telemetry-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.telemetry-value {
+  padding: 4px 8px;
+  min-width: 44px;
+  text-align: right;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--bus-data-bright);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: var(--chamfer);
+  border: 1px solid var(--line-hairline);
+  background-color: var(--bench-recess);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-badge--RUNNING {
+  color: var(--status-running);
+  border-color: #1f5c47;
+}
+.status-badge--RUNNING .status-dot {
+  background-color: var(--status-running);
+}
+
+.status-badge--HALTED {
+  color: var(--status-halted);
+  border-color: var(--line-strong);
+}
+.status-badge--HALTED .status-dot {
+  background-color: var(--status-halted);
+}
+
+.status-badge--WAITING_INPUT {
+  color: var(--status-waiting);
+  border-color: var(--bus-addr-dim);
+}
+.status-badge--WAITING_INPUT .status-dot {
+  background-color: var(--status-waiting);
+}
+
+.status-badge--ERROR {
+  color: var(--status-error);
+  border-color: #7f2929;
+}
+.status-badge--ERROR .status-dot {
+  background-color: var(--status-error);
+}
+
+/* 3-column workbench grid with hairline machined seams */
+.bench-workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, 27%) minmax(460px, 1fr) minmax(250px, 27%);
+  gap: 1px;
+  background-color: var(--line-hairline);
+  min-height: 0;
+}
+
+@media (max-width: 1140px) {
+  .bench-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bench-panel {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--panel-bg);
+  min-height: 0;
+  min-width: 0;
+}
+
+.bench-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line-hairline);
+}
+
+.bench-panel__title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.bench-panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+}
+
+/* Bottom I/O console rail */
+.bench-console {
+  border-top: 1px solid var(--line-strong);
+  background-color: var(--panel-bg);
+}
+
+/* Datapath Board & SVG Styling */
+.datapath-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.datapath-canvas {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  background-color: #0e1116;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.datapath-svg {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  display: block;
+}
+
+.dp-block {
+  cursor: pointer;
+  outline: none;
+}
+
+.dp-block:focus-visible .dp-block__frame,
+.dp-block:hover .dp-block__frame {
+  stroke: var(--bus-addr-bright);
+  stroke-width: 1.75;
+}
+
+.dp-block__frame {
+  fill: #151a22;
+  stroke: #333f50;
+  stroke-width: 1.25;
+  transition: stroke 160ms ease-out, fill 160ms ease-out;
+}
+
+.dp-block--active-addr .dp-block__frame {
+  stroke: var(--bus-addr);
+  fill: #1b1915;
+  stroke-width: 1.75;
+}
+
+.dp-block--active-data .dp-block__frame {
+  stroke: var(--bus-data);
+  fill: #111d23;
+  stroke-width: 1.75;
+}
+
+.dp-block--active-ctrl .dp-block__frame {
+  stroke: var(--bus-ctrl);
+  fill: #1f141d;
+  stroke-width: 1.75;
+}
+
+.dp-socket {
+  fill: #090b0e;
+  stroke: #283242;
+  stroke-width: 1;
+}
+
+.dp-title {
+  fill: #b4c2d4;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.dp-sublabel {
+  fill: #8c9bb0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+}
+
+.dp-value {
+  fill: #eef2f7;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bus paths */
+.dp-bus-path {
+  fill: none;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  transition: stroke 160ms ease-out, stroke-width 160ms ease-out, opacity 160ms ease-out;
+}
+
+.dp-bus-path--addr {
+  stroke: var(--bus-addr-dim);
+  stroke-width: 2.25;
+}
+.dp-bus-path--addr.dp-bus-path--lit {
+  stroke: var(--bus-addr);
+  stroke-width: 3.25;
+}
+
+.dp-bus-path--data {
+  stroke: var(--bus-data-dim);
+  stroke-width: 2.25;
+}
+.dp-bus-path--data.dp-bus-path--lit {
+  stroke: var(--bus-data);
+  stroke-width: 3.25;
+}
+
+.dp-bus-path--ctrl {
+  stroke: var(--bus-ctrl-dim);
+  stroke-width: 2;
+}
+.dp-bus-path--ctrl.dp-bus-path--lit {
+  stroke: var(--bus-ctrl);
+  stroke-width: 3;
+}
+
+.dp-bus-tap {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0.55;
+  transition: opacity 160ms ease-out, stroke 160ms ease-out;
+}
+.dp-bus-tap--lit {
+  opacity: 1;
+  stroke-width: 2;
+}
+
+/* Bus pulse circle animation (synchronized to CPU clock) */
+@keyframes ocuns-bus-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0.95;
+  }
+  85% {
+    offset-distance: 94%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0.85;
+  }
+}
+
+.dp-bus-pulse {
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  animation: ocuns-bus-travel var(--dp-pulse-ms, 420ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dp-bus-pulse--addr {
+  fill: var(--bus-addr-bright);
+  stroke: #0b0d10;
+  stroke-width: 1.5;
+}
+
+.dp-bus-pulse--data {
+  fill: var(--bus-data-bright);
+  stroke: #0b0d10;
+  stroke-width: 1.5;
+}
+
+.dp-bus-pulse--ctrl {
+  fill: var(--bus-ctrl-bright);
+  stroke: #0b0d10;
+  stroke-width: 1.5;
+}
+
+/* Didactic tooltip strip at base of datapath */
+.datapath-tooltip-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line-hairline);
+  background-color: var(--panel-header);
+  min-height: 36px;
+}
+
+.datapath-tooltip-text {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.datapath-bus-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.bus-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-secondary);
+}
+
+.bus-swatch {
+  width: 12px;
+  height: 3px;
+  display: inline-block;
+}
+
+.bus-swatch--addr {
+  background-color: var(--bus-addr);
+}
+.bus-swatch--data {
+  background-color: var(--bus-data);
+}
+.bus-swatch--ctrl {
+  background-color: var(--bus-ctrl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-bus-pulse {
+    animation: none !important;
+    transition: none !important;
+  }
+  .inst-btn,
+  .dp-block__frame,
+  .dp-bus-path,
+  .dp-bus-tap {
+    transition: none !important;
+  }
+}
