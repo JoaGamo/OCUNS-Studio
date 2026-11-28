@@ -128,6 +128,23 @@ https://ocuns.gamopc.com.ar/
 
 Al ser una aplicación 100% client-side sin backend, el despliegue consiste en servir los archivos estáticos generados por `npm run build` dentro de `dist/`. Los releases del proyecto publican los artefactos compilados de `dist/`.
 
+## Analítica opcional (Umami)
+
+La analítica de visitas es completamente opcional y viene **desactivada por defecto**.
+
+- Para habilitarla en tiempo de compilación es necesario definir **ambas** variables de entorno: `VITE_UMAMI_SCRIPT_URL` (solo URL `https://`) y `VITE_UMAMI_ID`.
+- Si falta cualquiera de las dos variables, el build generado en `dist/` no contiene ningún código de seguimiento ni el aviso de analítica.
+- Cuando está habilitada, solo registra vistas de página de forma anónima, sin cookies y respetando `Do Not Track`.
+- Los builds de producción los realiza Cloudflare con estas variables configuradas en su panel de control.
+
+Ejemplo de build con analítica habilitada:
+
+```bash
+VITE_UMAMI_SCRIPT_URL="https://analytics.example.com/script.js" \
+VITE_UMAMI_ID="00000000-0000-0000-0000-000000000000" \
+npm run build
+```
+
 ## Créditos
 
 Desarrollado por **Joaquín Gamonal**, estudiante de Ingeniería en Sistemas de la Universidad Nacional del Sur (UNS).
