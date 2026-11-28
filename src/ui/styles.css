@@ -532,6 +532,23 @@ a {
   color: var(--bus-addr-bright);
 }
 
+.ocuns-analytics-notice {
+  margin: 0;
+  min-width: 0;
+  padding: 6px 14px;
+  border-top: 1px solid var(--line-hairline);
+  background-color: var(--bench-bg);
+  color: var(--ink-etched);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
 /* Datapath Board & SVG Styling */
 .datapath-shell {
   display: flex;

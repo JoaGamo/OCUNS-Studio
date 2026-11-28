@@ -1,9 +1,8 @@
 name: Release
 
 on:
-  push:
-    branches:
-      - main
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -17,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
 
       - uses: actions/setup-node@v4
         with:
@@ -32,18 +33,25 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Package dist archives
+      - name: Verify build contains no tracker
         run: |
-          zip -r ocuns-studio-dist.zip dist
-          tar -czf ocuns-studio-dist.tar.gz -C dist .
+          test -d dist
+          if grep -ri umami dist/; then
+            echo "ERROR: Unexpected analytics reference found in dist/"
+            exit 1
+          fi
 
-      - name: Publish GitHub Release
+      - name: Package release archive
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${RELEASE_TAG#v}"
+          ARCHIVE="ocuns-${VERSION}.zip"
+          zip -r "${ARCHIVE}" dist LICENSE README.md
+          echo "ARCHIVE=${ARCHIVE}" >> "${GITHUB_ENV}"
+
+      - name: Upload release asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "v${GITHUB_RUN_ID}" \
-            ocuns-studio-dist.zip \
-            ocuns-studio-dist.tar.gz \
-            --target "${GITHUB_SHA}" \
-            --title "v${GITHUB_RUN_NUMBER}" \
-            --generate-notes
+          gh release upload "${{ github.event.release.tag_name }}" "${ARCHIVE}" --clobber
