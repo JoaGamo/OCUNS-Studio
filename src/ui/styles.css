@@ -482,6 +482,7 @@ a {
 
 /* Bottom attribution footer */
 .ocuns-footer {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -507,6 +508,7 @@ a {
 }
 
 .ocuns-footer__copy {
+  flex: 0 0 100%;
   margin: 0;
   min-width: 0;
   white-space: normal;
@@ -532,21 +534,62 @@ a {
   color: var(--bus-addr-bright);
 }
 
-.ocuns-analytics-notice {
-  margin: 0;
-  min-width: 0;
-  padding: 6px 14px;
-  border-top: 1px solid var(--line-hairline);
-  background-color: var(--bench-bg);
-  color: var(--ink-etched);
-  font-family: var(--font-ui);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-  text-align: center;
-  white-space: normal;
+.ocuns-footnote-button {
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  font-size: 0.625rem;
+  opacity: 0.72;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  border-radius: var(--chamfer);
+  cursor: pointer;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.ocuns-footnote-button:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.ocuns-footnote-button:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+  outline: 2px solid var(--bus-addr);
+  outline-offset: 2px;
+}
+
+.ocuns-footnote-popover {
+  order: -1;
+  flex: 0 0 100%;
+  width: 100%;
+  margin: 0 auto 8px;
+  z-index: 50;
+  max-width: min(320px, calc(100vw - 24px));
+  box-sizing: border-box;
   overflow-wrap: break-word;
+  padding: 10px 12px;
+  background-color: var(--panel-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--chamfer);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-align: left;
+  box-shadow:
+    inset 0 1px 0 var(--bevel-top),
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.ocuns-footnote-popover[hidden] {
+  display: none;
 }
 
 /* Datapath Board & SVG Styling */

@@ -27,12 +27,8 @@ export default defineConfig(({ mode }) => {
           }
 
           const scriptTag = `<script defer src="${scriptUrl}" data-website-id="${id}" data-domains="ocuns.gamopc.com.ar" data-do-not-track="true"></script>` // lint-allow-internal-url
-          const noticeTag =
-            '<p class="ocuns-analytics-notice" data-testid="ocuns-analytics-notice">Esta instancia usa estadísticas anónimas de visitas (Umami, sin cookies).</p>'
 
-          return html
-            .replace('</head>', () => `  ${scriptTag}\n  </head>`)
-            .replace('<div id="root"></div>', () => `<div id="root"></div>\n    ${noticeTag}`)
+          return html.replace('</head>', () => `  ${scriptTag}\n  </head>`)
         },
       },
     ],
