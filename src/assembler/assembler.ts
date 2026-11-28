@@ -42,7 +42,13 @@ interface Token {
 
 type AddrOrLabel =
   | { readonly kind: 'literal'; readonly value: number; readonly column: number }
-  | { readonly kind: 'label'; readonly name: string; readonly column: number };
+  | { readonly kind: 'label'; readonly name: string; readonly column: number }
+  | {
+      readonly kind: 'labelOrLiteral';
+      readonly name: string;
+      readonly value: number;
+      readonly column: number;
+    };
 
 type ParsedStatement =
   | {
@@ -93,9 +99,9 @@ type ParsedStatement =
 
 const LABEL_RE = /^[A-Za-z_]\w*$/;
 const REG_RE = /^R([0-9]|[A-F]|1[0-5])$/;
-const HEX_RE = /^([+-]?)0[xX]([0-9a-fA-F]+)$/;
-const BIN_RE = /^([+-]?)0[bB]([01]+)$/;
-const DEC_RE = /^([+-]?)([0-9]+)$/;
+const PREFIXED_HEX_RE = /^-?0[xX]/;
+const PREFIXED_BIN_RE = /^-?0[bB]/;
+const BARE_HEX_RE = /^(-?)([0-9A-Fa-f]+)$/;
 
 function hex8(n: number): string {
   return `0x${wrap8(n).toString(16).toUpperCase().padStart(2, '0')}`;
@@ -154,26 +160,53 @@ function parseRegister(text: string): number | null {
   return Number.parseInt(suffix, 16);
 }
 
-function parseLiteral(text: string): number | null {
-  let match = HEX_RE.exec(text);
-  if (match) {
-    const value = Number.parseInt(match[2], 16);
-    return match[1] === '-' ? -value : value;
+export function parseLiteral(text: string): number | null {
+  if (PREFIXED_HEX_RE.test(text) || PREFIXED_BIN_RE.test(text)) {
+    return null;
   }
 
-  match = BIN_RE.exec(text);
-  if (match) {
-    const value = Number.parseInt(match[2], 2);
-    return match[1] === '-' ? -value : value;
-  }
+  const match = BARE_HEX_RE.exec(text);
+  if (!match) return null;
 
-  match = DEC_RE.exec(text);
-  if (match) {
-    const value = Number.parseInt(match[2], 10);
-    return match[1] === '-' ? -value : value;
-  }
+  const value = Number.parseInt(match[2], 16);
+  if (value === 0) return 0;
+  return match[1] === '-' ? -value : value;
+}
 
-  return null;
+function invalidLiteralMessage(text: string): string {
+  if (/^[+-]?0[xX]/.test(text)) {
+    return `Invalid literal '${text}': use bare hex (e.g. FF) without 0x prefix`;
+  }
+  if (/^[+-]?0[bB]/.test(text)) {
+    return `Invalid literal '${text}': use bare hex (e.g. FF) without 0b prefix`;
+  }
+  return `Invalid literal '${text}': expected bare hex (e.g. FF, 0A, -2)`;
+}
+
+function fmt2Range(mnemonic: 'lda' | 'jz' | 'jg' | 'call'): {
+  min: number;
+  max: number;
+  rangeMessage: string;
+} {
+  if (mnemonic === 'lda') {
+    return {
+      min: -128,
+      max: 255,
+      rangeMessage: 'Immediate literal out of range [-128, 255]',
+    };
+  }
+  if (mnemonic === 'jz' || mnemonic === 'jg') {
+    return {
+      min: -128,
+      max: 127,
+      rangeMessage: 'Relative jump out of [-128,+127]',
+    };
+  }
+  return {
+    min: 0,
+    max: 255,
+    rangeMessage: 'Address literal out of range [0, 255]',
+  };
 }
 
 interface OperandSlice {
@@ -292,7 +325,7 @@ function expectMemOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `Invalid literal '${toks[0].text}'`,
+      message: invalidLiteralMessage(toks[0].text),
       severity: 'error',
     });
   } else if (offsetVal < -8 || offsetVal > 7) {
@@ -345,7 +378,7 @@ function expectLiteralOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `Invalid literal '${toks[0].text}'`,
+      message: invalidLiteralMessage(toks[0].text),
       severity: 'error',
     });
     return null;
@@ -385,31 +418,41 @@ function expectAddrOrLabelOperand(
   }
 
   const tok = toks[0];
-  if (LABEL_RE.test(tok.text)) {
+  const val = parseLiteral(tok.text);
+  const isLabel = LABEL_RE.test(tok.text);
+
+  if (val !== null && isLabel) {
+    return {
+      kind: 'labelOrLiteral',
+      name: tok.text.toUpperCase(),
+      value: val,
+      column: tok.column,
+    };
+  }
+
+  if (val !== null) {
+    if (val < min || val > max) {
+      diagnostics.push({
+        line,
+        column: tok.column,
+        message: `${rangeMessage} (got ${val})`,
+        severity: 'error',
+      });
+    }
+    return { kind: 'literal', value: val, column: tok.column };
+  }
+
+  if (isLabel) {
     return { kind: 'label', name: tok.text.toUpperCase(), column: tok.column };
   }
 
-  const val = parseLiteral(tok.text);
-  if (val === null) {
-    diagnostics.push({
-      line,
-      column: tok.column,
-      message: `Invalid literal '${tok.text}'`,
-      severity: 'error',
-    });
-    return { kind: 'literal', value: 0, column: tok.column };
-  }
-
-  if (val < min || val > max) {
-    diagnostics.push({
-      line,
-      column: tok.column,
-      message: `${rangeMessage} (got ${val})`,
-      severity: 'error',
-    });
-  }
-
-  return { kind: 'literal', value: val, column: tok.column };
+  diagnostics.push({
+    line,
+    column: tok.column,
+    message: invalidLiteralMessage(tok.text),
+    severity: 'error',
+  });
+  return { kind: 'literal', value: 0, column: tok.column };
 }
 
 function isMnemonic(name: string): name is Mnemonic {
@@ -702,21 +745,10 @@ export function assemble(source: string): AssemblyResult {
         }
         const d = operands.length >= 1 ? expectRegisterOperand(operands[0], lineNum, diagnostics) : 0;
 
-        let min = 0;
-        let max = 255;
-        let rangeMsg = 'Address literal out of range [0, 255]';
-        if (mnemonic === 'lda') {
-          min = -128;
-          max = 255;
-          rangeMsg = 'Immediate literal out of range [-128, 255]';
-        } else if (mnemonic === 'jz' || mnemonic === 'jg') {
-          min = -128;
-          max = 127;
-          rangeMsg = 'Relative jump out of [-128,+127]';
-        }
+        const { min, max, rangeMessage } = fmt2Range(mnemonic);
 
         const target: AddrOrLabel = operands.length >= 2
-          ? expectAddrOrLabelOperand(operands[1], lineNum, min, max, rangeMsg, diagnostics)
+          ? expectAddrOrLabelOperand(operands[1], lineNum, min, max, rangeMessage, diagnostics)
           : { kind: 'literal', value: 0, column: head.column };
 
         statements.push({
@@ -808,9 +840,10 @@ export function assemble(source: string): AssemblyResult {
       } else {
         // Format II: lda, jz, jg, call
         let addrByte = 0;
+        let resolvedSymbol: { name: string; addr: number; column: number } | null = null;
         if (stmt.target.kind === 'literal') {
           addrByte = wrap8(stmt.target.value);
-        } else {
+        } else if (stmt.target.kind === 'label') {
           const symAddr = symbols.get(stmt.target.name);
           if (symAddr === undefined) {
             diagnostics.push({
@@ -819,25 +852,55 @@ export function assemble(source: string): AssemblyResult {
               message: `Undefined label '${stmt.target.name}'`,
               severity: 'error',
             });
-          } else if (stmt.mnemonic === 'jz' || stmt.mnemonic === 'jg') {
-            const diff = symAddr - (stmt.address + 2);
-            if (diff < -128 || diff > 127) {
+          } else {
+            resolvedSymbol = {
+              name: stmt.target.name,
+              addr: symAddr,
+              column: stmt.target.column,
+            };
+          }
+        } else {
+          const symAddr = symbols.get(stmt.target.name);
+          if (symAddr !== undefined) {
+            resolvedSymbol = {
+              name: stmt.target.name,
+              addr: symAddr,
+              column: stmt.target.column,
+            };
+          } else {
+            const { min, max, rangeMessage } = fmt2Range(stmt.mnemonic);
+            if (stmt.target.value < min || stmt.target.value > max) {
               diagnostics.push({
                 line: stmt.line,
                 column: stmt.target.column,
-                message: `Relative jump out of [-128,+127] (offset ${diff} to '${stmt.target.name}')`,
+                message: `${rangeMessage} (got ${stmt.target.value})`,
+                severity: 'error',
+              });
+            }
+            addrByte = wrap8(stmt.target.value);
+          }
+        }
+
+        if (resolvedSymbol !== null) {
+          if (stmt.mnemonic === 'jz' || stmt.mnemonic === 'jg') {
+            const diff = resolvedSymbol.addr - (stmt.address + 2);
+            if (diff < -128 || diff > 127) {
+              diagnostics.push({
+                line: stmt.line,
+                column: resolvedSymbol.column,
+                message: `Relative jump out of [-128,+127] (offset ${diff} to '${resolvedSymbol.name}')`,
                 severity: 'error',
               });
             }
             addrByte = wrap8(diff);
           } else {
             // lda or call with label -> absolute address + RelocationRef at instrAddr (low byte)
-            addrByte = wrap8(symAddr);
+            addrByte = wrap8(resolvedSymbol.addr);
             if (stmt.address < RAM_SIZE) {
               relocations.push({
                 address: wrap8(stmt.address),
                 line: stmt.line,
-                label: stmt.target.name,
+                label: resolvedSymbol.name,
                 kind: stmt.mnemonic,
               });
             }
