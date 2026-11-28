@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Package dist archives
+        run: |
+          zip -r ocuns-studio-dist.zip dist
+          tar -czf ocuns-studio-dist.tar.gz -C dist .
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${GITHUB_RUN_ID}" \
+            ocuns-studio-dist.zip \
+            ocuns-studio-dist.tar.gz \
+            --target "${GITHUB_SHA}" \
+            --title "v${GITHUB_RUN_NUMBER}" \
+            --generate-notes
