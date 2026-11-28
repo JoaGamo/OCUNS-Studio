@@ -434,7 +434,7 @@ export class Cpu {
       value: low,
       pc: this.pc,
       ir: this.ir,
-      detail: `Captura byte bajo ${hex8(low)} desde ${hex8(addr)}`,
+      detail: `Capturar byte bajo ${hex8(low)} desde ${hex8(addr)}`,
     };
   }
 
@@ -455,7 +455,7 @@ export class Cpu {
       value: this.ir,
       pc: this.pc,
       ir: this.ir,
-      detail: `Captura byte alto ${hex8(high)} desde ${hex8(addr)} -> IR=${hex16(this.ir)}, PC=${hex8(this.pc)}`,
+      detail: `Capturar byte alto ${hex8(high)} desde ${hex8(addr)} -> IR=${hex16(this.ir)}, PC=${hex8(this.pc)}`,
     };
   }
 
@@ -649,7 +649,7 @@ export class Cpu {
           value: taken ? targetPc : regVal,
           pc: this.pc,
           ir: this.ir,
-          detail: `${dec.mnemonic} ${regName(dec.d)}(${hex8(regVal)}) -> ${taken ? `tomada ${hex8(targetPc)}` : 'no tomada'}`,
+          detail: `${dec.mnemonic} ${regName(dec.d)}(${hex8(regVal)}) -> ${taken ? `tomado ${hex8(targetPc)}` : 'no tomado'}`,
         };
       }
 
@@ -669,7 +669,7 @@ export class Cpu {
           value: targetPc,
           pc: this.pc,
           ir: this.ir,
-          detail: `call ${regName(dec.d)} <- ${hex8(retAddr)}, target=${hex8(targetPc)}`,
+          detail: `call ${regName(dec.d)} <- ${hex8(retAddr)}, destino=${hex8(targetPc)}`,
         };
       }
 
@@ -728,7 +728,7 @@ export class Cpu {
         value: null,
         pc: this.pc,
         ir: this.ir,
-        detail: 'Escritura de retorno sin operación',
+        detail: 'Escritura de resultados sin operación',
       };
     } else {
       switch (res.kind) {
