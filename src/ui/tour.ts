@@ -50,6 +50,7 @@ function shouldAnimateTour(): boolean {
 }
 
 export function createOcunsGuide(options?: OcunsGuideOptions): Driver {
+  const allowMotion = shouldAnimateTour();
   const config: Config = {
     steps: [...GUIDE_STEPS],
     showProgress: true,
@@ -57,11 +58,12 @@ export function createOcunsGuide(options?: OcunsGuideOptions): Driver {
     nextBtnText: 'Siguiente',
     prevBtnText: 'Anterior',
     doneBtnText: 'Listo',
+    closeBtnLabel: 'Cerrar',
     allowClose: true,
     overlayClickBehavior: 'close',
     allowKeyboardControl: true,
-    smoothScroll: true,
-    animate: shouldAnimateTour(),
+    smoothScroll: allowMotion,
+    animate: allowMotion,
     popoverClass: 'ocuns-tour',
     stagePadding: 8,
     stageRadius: 2,

@@ -728,11 +728,6 @@ a {
 }
 
 /* Driver.js onboarding tour theme (.ocuns-tour) */
-.driver-overlay path {
-  fill: #05070a;
-  fill-opacity: 0.72;
-}
-
 .driver-popover.ocuns-tour {
   background-color: var(--panel-bg);
   color: var(--ink-primary);

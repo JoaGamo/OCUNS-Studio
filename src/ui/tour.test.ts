@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GUIDE_STEPS, createOcunsGuide } from './tour';
 
 const KNOWN_TESTID_SELECTORS = new Set<string>([
@@ -60,12 +60,59 @@ describe('OCUNS Studio onboarding guide (GUIDE_STEPS)', () => {
     expect(cfg.nextBtnText).toBe('Siguiente');
     expect(cfg.prevBtnText).toBe('Anterior');
     expect(cfg.doneBtnText).toBe('Listo');
+    expect(cfg.closeBtnLabel).toBe('Cerrar');
     expect(cfg.allowClose).toBe(true);
     expect(cfg.overlayClickBehavior).toBe('close');
     expect(cfg.allowKeyboardControl).toBe(true);
     expect(cfg.smoothScroll).toBe(true);
+    expect(cfg.animate).toBe(true);
     expect(cfg.popoverClass).toBe('ocuns-tour');
     expect(cfg.stagePadding).toBe(8);
     expect(cfg.stageRadius).toBe(2);
+  });
+
+  describe('reduced-motion and lifecycle config', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('disables both animate and smoothScroll when prefers-reduced-motion matches', () => {
+      const matchMedia = vi.fn().mockReturnValue({ matches: true });
+      vi.stubGlobal('window', { matchMedia });
+
+      const cfg = createOcunsGuide().getConfig();
+
+      expect(matchMedia).toHaveBeenCalledTimes(1);
+      expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      expect(cfg.animate).toBe(false);
+      expect(cfg.smoothScroll).toBe(false);
+    });
+
+    it('enables both animate and smoothScroll when prefers-reduced-motion does not match', () => {
+      const matchMedia = vi.fn().mockReturnValue({ matches: false });
+      vi.stubGlobal('window', { matchMedia });
+
+      const cfg = createOcunsGuide().getConfig();
+
+      expect(matchMedia).toHaveBeenCalledTimes(1);
+      expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      expect(cfg.animate).toBe(true);
+      expect(cfg.smoothScroll).toBe(true);
+    });
+
+    it('forwards onDestroyed callback and allows invoking it', () => {
+      const onDestroyed = vi.fn();
+      const instance = createOcunsGuide({ onDestroyed });
+      const cfg = instance.getConfig();
+
+      expect(cfg.onDestroyed).toBe(onDestroyed);
+      cfg.onDestroyed?.(undefined, GUIDE_STEPS[0], {
+        config: cfg,
+        state: {},
+        driver: instance,
+        index: 0,
+      });
+      expect(onDestroyed).toHaveBeenCalledTimes(1);
+    });
   });
 });
