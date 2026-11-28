@@ -202,11 +202,11 @@ DONE:
       expect(resLoad.ok).toBe(false);
       expect(resLoad.diagnostics.length).toBeGreaterThan(0);
       expect(resLoad.diagnostics[0].severity).toBe('error');
-      expect(resLoad.diagnostics[0].message.toLowerCase()).toContain('offset');
+      expect(resLoad.diagnostics[0].message.toLowerCase()).toContain('desplazamiento');
 
       const resStore = assemble('store R0, 9(R1)\nhlt');
       expect(resStore.ok).toBe(false);
-      expect(resStore.diagnostics[0].message.toLowerCase()).toContain('offset');
+      expect(resStore.diagnostics[0].message.toLowerCase()).toContain('desplazamiento');
     });
 
     it('reports an error for an undefined label', () => {
@@ -227,7 +227,7 @@ FAR:
 `);
       expect(resForward.ok).toBe(false);
       expect(resForward.diagnostics.length).toBeGreaterThan(0);
-      expect(resForward.diagnostics[0].message.toLowerCase()).toContain('relative jump');
+      expect(resForward.diagnostics[0].message.toLowerCase()).toContain('salto relativo');
 
       const resBackward = assemble(`
 .org 00
@@ -239,7 +239,7 @@ START:
 `);
       expect(resBackward.ok).toBe(false);
       expect(resBackward.diagnostics.length).toBeGreaterThan(0);
-      expect(resBackward.diagnostics[0].message.toLowerCase()).toContain('relative jump');
+      expect(resBackward.diagnostics[0].message.toLowerCase()).toContain('salto relativo');
     });
   });
 
@@ -322,7 +322,7 @@ START:
       expect(hexRes.diagnostics[0].line).toBe(1);
       expect(hexRes.diagnostics[0].column).toBe(9);
       expect(hexRes.diagnostics[0].message).toContain('0xFF');
-      expect(hexRes.diagnostics[0].message.toLowerCase()).toContain('bare hex');
+      expect(hexRes.diagnostics[0].message.toLowerCase()).toContain('hexadecimal simple');
       expect(hexRes.diagnostics[0].message).toContain('0x');
 
       const binRes = assemble('lda R0, 0b1010\nhlt');
@@ -332,7 +332,7 @@ START:
       expect(binRes.diagnostics[0].line).toBe(1);
       expect(binRes.diagnostics[0].column).toBe(9);
       expect(binRes.diagnostics[0].message).toContain('0b1010');
-      expect(binRes.diagnostics[0].message.toLowerCase()).toContain('bare hex');
+      expect(binRes.diagnostics[0].message.toLowerCase()).toContain('hexadecimal simple');
       expect(binRes.diagnostics[0].message).toContain('0b');
 
       const byteRes = assemble('.byte 0xFF, 0b1010');

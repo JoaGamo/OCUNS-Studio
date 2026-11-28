@@ -246,12 +246,12 @@ export class Cpu {
 
   stepMicro(): MicroStepTrace {
     if (this.status === 'HALTED' || this.status === 'ERROR') {
-      return this.noopTrace(this.status === 'HALTED' ? 'CPU halted' : 'CPU error');
+      return this.noopTrace(this.status === 'HALTED' ? 'CPU detenida' : 'Error de CPU');
     }
 
     if (this.status === 'WAITING_INPUT') {
       if (this.pendingIo === null || this.ioQueue.length === 0) {
-        return this.noopTrace('Waiting for input');
+        return this.noopTrace('Esperando entrada');
       }
       this.pushHistory(this.captureSnapshot());
       const value = wrap8(this.ioQueue.shift() ?? 0);
@@ -277,7 +277,7 @@ export class Cpu {
         value,
         pc: this.pc,
         ir: this.ir,
-        detail: `IO read ${hex8(value)} from ${hex8(pending.address)} -> ${regName(pending.register)}`,
+        detail: `Lectura de E/S ${hex8(value)} desde ${hex8(pending.address)} -> ${regName(pending.register)}`,
       };
     }
 
@@ -434,7 +434,7 @@ export class Cpu {
       value: low,
       pc: this.pc,
       ir: this.ir,
-      detail: `Fetch low byte ${hex8(low)} from ${hex8(addr)}`,
+      detail: `Captura byte bajo ${hex8(low)} desde ${hex8(addr)}`,
     };
   }
 
@@ -455,7 +455,7 @@ export class Cpu {
       value: this.ir,
       pc: this.pc,
       ir: this.ir,
-      detail: `Fetch high byte ${hex8(high)} from ${hex8(addr)} -> IR=${hex16(this.ir)}, PC=${hex8(this.pc)}`,
+      detail: `Captura byte alto ${hex8(high)} desde ${hex8(addr)} -> IR=${hex16(this.ir)}, PC=${hex8(this.pc)}`,
     };
   }
 
@@ -474,7 +474,7 @@ export class Cpu {
       value: dec.opcode,
       pc: this.pc,
       ir: this.ir,
-      detail: `Decode ${dec.mnemonic} (IR=${hex16(this.ir)}, d=${regName(dec.d)}, s=${regName(dec.s)}, t=${dec.t}, addr=${hex8(dec.addr)})`,
+      detail: `Decodificar ${dec.mnemonic} (IR=${hex16(this.ir)}, d=${regName(dec.d)}, s=${regName(dec.s)}, t=${dec.t}, addr=${hex8(dec.addr)})`,
     };
   }
 
@@ -556,7 +556,7 @@ export class Cpu {
           this.status = 'WAITING_INPUT';
           this.pendingIo = { kind: 'read', register: dec.d, address: ea };
           this.execResult = null;
-          const waitText = `Waiting for input on port ${hex8(ea)} -> ${regName(dec.d)}`;
+          const waitText = `Esperando entrada en el puerto ${hex8(ea)} -> ${regName(dec.d)}`;
           this.events.push({ kind: 'input-wait', text: waitText });
           return {
             phase: 'EXECUTE',
@@ -649,7 +649,7 @@ export class Cpu {
           value: taken ? targetPc : regVal,
           pc: this.pc,
           ir: this.ir,
-          detail: `${dec.mnemonic} ${regName(dec.d)}(${hex8(regVal)}) -> ${taken ? `taken ${hex8(targetPc)}` : 'not taken'}`,
+          detail: `${dec.mnemonic} ${regName(dec.d)}(${hex8(regVal)}) -> ${taken ? `tomada ${hex8(targetPc)}` : 'no tomada'}`,
         };
       }
 
@@ -728,7 +728,7 @@ export class Cpu {
         value: null,
         pc: this.pc,
         ir: this.ir,
-        detail: 'Writeback no-op',
+        detail: 'Escritura de retorno sin operación',
       };
     } else {
       switch (res.kind) {
@@ -745,7 +745,7 @@ export class Cpu {
             value: res.value,
             pc: this.pc,
             ir: this.ir,
-            detail: `Write ${regName(res.reg)} = ${hex8(this.readReg(res.reg))}`,
+            detail: `Escribir ${regName(res.reg)} = ${hex8(this.readReg(res.reg))}`,
           };
           break;
         }
@@ -766,7 +766,7 @@ export class Cpu {
               address: res.ea,
             };
             this.outputs.push(out);
-            const detail = `IO write ${hex}${ascii !== null ? ` ('${ascii}')` : ''} -> port ${hex8(res.ea)}`;
+            const detail = `Escritura de E/S ${hex}${ascii !== null ? ` ('${ascii}')` : ''} -> puerto ${hex8(res.ea)}`;
             this.events.push({ kind: 'output', text: detail, value: unsigned });
             trace = {
               phase: 'WRITEBACK',
@@ -795,7 +795,7 @@ export class Cpu {
               value: val,
               pc: this.pc,
               ir: this.ir,
-              detail: `Write MEM[${hex8(res.ea)}] = ${hex8(val)}`,
+              detail: `Escribir MEM[${hex8(res.ea)}] = ${hex8(val)}`,
             };
           }
           break;
@@ -815,7 +815,7 @@ export class Cpu {
               value: res.targetPc,
               pc: this.pc,
               ir: this.ir,
-              detail: `Branch taken -> PC=${hex8(this.pc)}`,
+              detail: `Salto tomado -> PC=${hex8(this.pc)}`,
             };
           } else {
             trace = {
@@ -829,7 +829,7 @@ export class Cpu {
               value: this.pc,
               pc: this.pc,
               ir: this.ir,
-              detail: `Branch not taken -> PC=${hex8(this.pc)}`,
+              detail: `Salto no tomado -> PC=${hex8(this.pc)}`,
             };
           }
           break;
@@ -849,7 +849,7 @@ export class Cpu {
             value: res.targetPc,
             pc: this.pc,
             ir: this.ir,
-            detail: `Call -> ${regName(res.reg)}=${hex8(this.readReg(res.reg))}, PC=${hex8(this.pc)}`,
+            detail: `Llamada -> ${regName(res.reg)}=${hex8(this.readReg(res.reg))}, PC=${hex8(this.pc)}`,
           };
           break;
         }
@@ -867,7 +867,7 @@ export class Cpu {
             value: res.targetPc,
             pc: this.pc,
             ir: this.ir,
-            detail: `Jump -> PC=${hex8(this.pc)}`,
+            detail: `Salto -> PC=${hex8(this.pc)}`,
           };
           break;
         }
@@ -877,8 +877,8 @@ export class Cpu {
           this.running = false;
           const text =
             this.ir === HLT_ENCODING
-              ? 'CPU halted (HLT 0xF000)'
-              : `CPU halted (HLT ${hex16(this.ir)})`;
+              ? 'CPU detenida (HLT 0xF000)'
+              : `CPU detenida (HLT ${hex16(this.ir)})`;
           this.events.push({ kind: 'halt', text });
           trace = {
             phase: 'WRITEBACK',
@@ -916,7 +916,7 @@ export class Cpu {
     const idx = index & 0xF;
     const byte = wrap8(value);
     if (idx === ZERO_REG) {
-      const msg = `Attempted write of ${hex8(byte)} to R15 ignored (hardwired zero)`;
+      const msg = `Intento de escritura de ${hex8(byte)} en R15 ignorado (cableado a cero)`;
       this.warnings.push(msg);
       this.events.push({ kind: 'warning', text: msg, value: byte });
       this.regs[ZERO_REG] = 0;

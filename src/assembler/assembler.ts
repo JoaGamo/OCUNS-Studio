@@ -175,12 +175,12 @@ export function parseLiteral(text: string): number | null {
 
 function invalidLiteralMessage(text: string): string {
   if (/^[+-]?0[xX]/.test(text)) {
-    return `Invalid literal '${text}': use bare hex (e.g. FF) without 0x prefix`;
+    return `Literal inválido '${text}': usá hexadecimal simple (p. ej. FF) sin prefijo 0x`;
   }
   if (/^[+-]?0[bB][01]+$/.test(text)) {
-    return `Invalid literal '${text}': use bare hex (e.g. FF) without 0b prefix`;
+    return `Literal inválido '${text}': usá hexadecimal simple (p. ej. FF) sin prefijo 0b`;
   }
-  return `Invalid literal '${text}': expected bare hex (e.g. FF, 0A, -2)`;
+  return `Literal inválido '${text}': se esperaba hexadecimal simple (p. ej. FF, 0A, -2)`;
 }
 
 function fmt2Range(mnemonic: 'lda' | 'jz' | 'jg' | 'call'): {
@@ -192,20 +192,20 @@ function fmt2Range(mnemonic: 'lda' | 'jz' | 'jg' | 'call'): {
     return {
       min: -128,
       max: 255,
-      rangeMessage: 'Immediate literal out of range [-128, 255]',
+      rangeMessage: 'Literal inmediato fuera de rango [-128, 255]',
     };
   }
   if (mnemonic === 'jz' || mnemonic === 'jg') {
     return {
       min: -128,
       max: 127,
-      rangeMessage: 'Relative jump out of [-128,+127]',
+      rangeMessage: 'Salto relativo fuera de [-128,+127]',
     };
   }
   return {
     min: 0,
     max: 255,
-    rangeMessage: 'Address literal out of range [0, 255]',
+    rangeMessage: 'Literal de dirección fuera de rango [0, 255]',
   };
 }
 
@@ -233,7 +233,7 @@ function splitOperands(
         diagnostics.push({
           line,
           column: tok.column,
-          message: 'Missing operand before comma',
+          message: 'Falta operando antes de la coma',
           severity: 'error',
         });
       }
@@ -253,7 +253,7 @@ function splitOperands(
     diagnostics.push({
       line,
       column: lastTok.column,
-      message: 'Missing operand after comma',
+      message: 'Falta operando después de la coma',
       severity: 'error',
     });
   }
@@ -274,7 +274,7 @@ function expectRegisterOperand(
     diagnostics.push({
       line,
       column: slice.tokens[0].column,
-      message: `Invalid register '${slice.tokens.map((t) => t.text).join(' ')}'`,
+      message: `Registro inválido '${slice.tokens.map((t) => t.text).join(' ')}'`,
       severity: 'error',
     });
     return 0;
@@ -284,7 +284,7 @@ function expectRegisterOperand(
     diagnostics.push({
       line,
       column: slice.tokens[0].column,
-      message: `Invalid register '${slice.tokens[0].text}'`,
+      message: `Registro inválido '${slice.tokens[0].text}'`,
       severity: 'error',
     });
     return 0;
@@ -313,7 +313,7 @@ function expectMemOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `Invalid memory operand '${toks.map((t) => t.text).join('')}' (expected off(Rs))`,
+      message: `Operando de memoria inválido '${toks.map((t) => t.text).join('')}' (se esperaba off(Rs))`,
       severity: 'error',
     });
     return { baseReg: 0, offset4: 0 };
@@ -332,7 +332,7 @@ function expectMemOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `offset out of [-8,+7] (got ${offsetVal})`,
+      message: `desplazamiento fuera de [-8,+7] (se obtuvo ${offsetVal})`,
       severity: 'error',
     });
     offset4 = offsetVal & 0xF;
@@ -345,7 +345,7 @@ function expectMemOperand(
     diagnostics.push({
       line,
       column: toks[2].column,
-      message: `Invalid register '${toks[2].text}'`,
+      message: `Registro inválido '${toks[2].text}'`,
       severity: 'error',
     });
     return { baseReg: 0, offset4 };
@@ -368,7 +368,7 @@ function expectLiteralOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `Invalid literal '${toks.map((t) => t.text).join(' ')}'`,
+      message: `Literal inválido '${toks.map((t) => t.text).join(' ')}'`,
       severity: 'error',
     });
     return null;
@@ -387,7 +387,7 @@ function expectLiteralOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `${rangeMessage} (got ${val})`,
+      message: `${rangeMessage} (se obtuvo ${val})`,
       severity: 'error',
     });
     return null;
@@ -411,7 +411,7 @@ function expectAddrOrLabelOperand(
     diagnostics.push({
       line,
       column: toks[0].column,
-      message: `Invalid operand '${toks.map((t) => t.text).join(' ')}'`,
+      message: `Operando inválido '${toks.map((t) => t.text).join(' ')}'`,
       severity: 'error',
     });
     return { kind: 'literal', value: 0, column: toks[0].column };
@@ -435,7 +435,7 @@ function expectAddrOrLabelOperand(
       diagnostics.push({
         line,
         column: tok.column,
-        message: `${rangeMessage} (got ${val})`,
+        message: `${rangeMessage} (se obtuvo ${val})`,
         severity: 'error',
       });
     }
@@ -482,7 +482,7 @@ export function assemble(source: string): AssemblyResult {
         diagnostics.push({
           line: lineNum,
           column: labelTok.column,
-          message: `Invalid label name '${labelTok.text}'`,
+          message: `Nombre de etiqueta inválido '${labelTok.text}'`,
           severity: 'error',
         });
       } else {
@@ -491,7 +491,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: labelTok.column,
-            message: `Duplicate label '${normalized}'`,
+            message: `Etiqueta duplicada '${normalized}'`,
             severity: 'error',
           });
         } else {
@@ -509,7 +509,7 @@ export function assemble(source: string): AssemblyResult {
       diagnostics.push({
         line: lineNum,
         column: head.column,
-        message: `Unexpected token '${head.text}'`,
+        message: `Token inesperado '${head.text}'`,
         severity: 'error',
       });
       continue;
@@ -526,7 +526,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: "Missing operand for '.org'",
+            message: "Falta operando para '.org'",
             severity: 'error',
           });
           continue;
@@ -535,7 +535,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: operands[1].column,
-            message: "Extra operands for '.org' (expected 1)",
+            message: "Operandos extra para '.org' (se esperaba 1)",
             severity: 'error',
           });
         }
@@ -544,7 +544,7 @@ export function assemble(source: string): AssemblyResult {
           lineNum,
           0,
           RAM_SIZE - 1,
-          'Address overflow past 0xFF (expected [0x00, 0xFF])',
+          'Desbordamiento de dirección más allá de 0xFF (se esperaba [0x00, 0xFF])',
           diagnostics,
         );
         if (orgAddr !== null) {
@@ -558,7 +558,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: "Missing operands for '.byte'",
+            message: "Faltan operandos para '.byte'",
             severity: 'error',
           });
           continue;
@@ -570,7 +570,7 @@ export function assemble(source: string): AssemblyResult {
             lineNum,
             -128,
             255,
-            'Byte literal out of range [-128, 255]',
+            'Literal de byte fuera de rango [-128, 255]',
             diagnostics,
           );
           bytes.push(val === null ? 0 : wrap8(val));
@@ -591,7 +591,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: "Missing operands for '.word'",
+            message: "Faltan operandos para '.word'",
             severity: 'error',
           });
           continue;
@@ -603,7 +603,7 @@ export function assemble(source: string): AssemblyResult {
             lineNum,
             -32768,
             65535,
-            'Word literal out of range [-32768, 65535]',
+            'Literal de palabra fuera de rango [-32768, 65535]',
             diagnostics,
           );
           const w = val === null ? 0 : val & 0xFFFF;
@@ -624,7 +624,7 @@ export function assemble(source: string): AssemblyResult {
       diagnostics.push({
         line: lineNum,
         column: head.column,
-        message: `Invalid directive '${head.text}'`,
+        message: `Directiva inválida '${head.text}'`,
         severity: 'error',
       });
       continue;
@@ -635,7 +635,7 @@ export function assemble(source: string): AssemblyResult {
       diagnostics.push({
         line: lineNum,
         column: head.column,
-        message: `Invalid mnemonic '${head.text}'`,
+        message: `Mnemónico inválido '${head.text}'`,
         severity: 'error',
       });
       continue;
@@ -656,14 +656,14 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: `Missing operands for '${mnemonic}' (expected 3, got ${operands.length})`,
+            message: `Faltan operandos para '${mnemonic}' (se esperaban 3, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         } else if (operands.length > 3) {
           diagnostics.push({
             line: lineNum,
             column: operands[3].column,
-            message: `Extra operands for '${mnemonic}' (expected 3, got ${operands.length})`,
+            message: `Operandos extra para '${mnemonic}' (se esperaban 3, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         }
@@ -690,14 +690,14 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: `Missing operands for '${mnemonic}' (expected 2, got ${operands.length})`,
+            message: `Faltan operandos para '${mnemonic}' (se esperaban 2, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         } else if (operands.length > 2) {
           diagnostics.push({
             line: lineNum,
             column: operands[2].column,
-            message: `Extra operands for '${mnemonic}' (expected 2, got ${operands.length})`,
+            message: `Operandos extra para '${mnemonic}' (se esperaban 2, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         }
@@ -732,14 +732,14 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: `Missing operands for '${mnemonic}' (expected 2, got ${operands.length})`,
+            message: `Faltan operandos para '${mnemonic}' (se esperaban 2, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         } else if (operands.length > 2) {
           diagnostics.push({
             line: lineNum,
             column: operands[2].column,
-            message: `Extra operands for '${mnemonic}' (expected 2, got ${operands.length})`,
+            message: `Operandos extra para '${mnemonic}' (se esperaban 2, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         }
@@ -772,14 +772,14 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: head.column,
-            message: `Missing operand for '${mnemonic}' (expected 1)`,
+            message: `Falta operando para '${mnemonic}' (se esperaba 1)`,
             severity: 'error',
           });
         } else if (operands.length > 1) {
           diagnostics.push({
             line: lineNum,
             column: operands[1].column,
-            message: `Extra operands for '${mnemonic}' (expected 1, got ${operands.length})`,
+            message: `Operandos extra para '${mnemonic}' (se esperaba 1, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         }
@@ -801,7 +801,7 @@ export function assemble(source: string): AssemblyResult {
           diagnostics.push({
             line: lineNum,
             column: operands[0].column,
-            message: `Extra operands for 'hlt' (expected 0, got ${operands.length})`,
+            message: `Operandos extra para 'hlt' (se esperaban 0, se obtuvieron ${operands.length})`,
             severity: 'error',
           });
         }
@@ -849,7 +849,7 @@ export function assemble(source: string): AssemblyResult {
             diagnostics.push({
               line: stmt.line,
               column: stmt.target.column,
-              message: `Undefined label '${stmt.target.name}'`,
+              message: `Etiqueta no definida '${stmt.target.name}'`,
               severity: 'error',
             });
           } else {
@@ -873,7 +873,7 @@ export function assemble(source: string): AssemblyResult {
               diagnostics.push({
                 line: stmt.line,
                 column: stmt.target.column,
-                message: `${rangeMessage} (got ${stmt.target.value})`,
+                message: `${rangeMessage} (se obtuvo ${stmt.target.value})`,
                 severity: 'error',
               });
             }
@@ -888,7 +888,7 @@ export function assemble(source: string): AssemblyResult {
               diagnostics.push({
                 line: stmt.line,
                 column: resolvedSymbol.column,
-                message: `Relative jump out of [-128,+127] (offset ${diff} to '${resolvedSymbol.name}')`,
+                message: `Salto relativo fuera de [-128,+127] (desplazamiento ${diff} hacia '${resolvedSymbol.name}')`,
                 severity: 'error',
               });
             }
@@ -916,7 +916,7 @@ export function assemble(source: string): AssemblyResult {
       diagnostics.push({
         line: stmt.line,
         column: stmt.column,
-        message: `Address overflow past 0xFF (at ${hex8(stmt.address)}, ${bytes.length} byte${bytes.length === 1 ? '' : 's'})`,
+        message: `Desbordamiento de dirección más allá de 0xFF (en ${hex8(stmt.address)}, ${bytes.length} byte${bytes.length === 1 ? '' : 's'})`,
         severity: 'error',
       });
     }
@@ -929,7 +929,7 @@ export function assemble(source: string): AssemblyResult {
         diagnostics.push({
           line: stmt.line,
           column: stmt.column,
-          message: `Address collision at ${hex8(targetAddr)}`,
+          message: `Colisión de direcciones en ${hex8(targetAddr)}`,
           severity: 'error',
         });
         reportedCollision = true;

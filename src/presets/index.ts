@@ -9,144 +9,144 @@ export interface Preset {
 export const PRESETS: Preset[] = [
   {
     id: 'adder',
-    title: 'Adder (Paper Fig. 2)',
+    title: 'Sumador (Fig. 2 del artículo)',
     description:
-      'Reads integers from I/O port 0xFF until 0, accumulates the sum in R0, outputs the total, and halts.',
+      'Lee enteros desde el puerto de E/S 0xFF hasta recibir 0, acumula la suma en R0, emite el total y se detiene.',
     ioPort: 0xFF,
-    source: `; Adder (OCUNS Paper Fig. 2)
-; Reads integers from port FF until 0, sums into R0, outputs result.
+    source: `; Sumador (Fig. 2 del artículo OCUNS)
+; Lee enteros desde el puerto FF hasta 0, suma en R0 y emite el resultado.
 .org 00
 START:
-    lda R0, 00          ; R0 = 0 (accumulator)
-    lda RE, FF          ; RE = FF (memory-mapped I/O port)
+    lda R0, 00          ; R0 = 0 (acumulador)
+    lda RE, FF          ; RE = FF (puerto de E/S mapeado en memoria)
 LOOP:
-    load R1, 0(RE)      ; read next integer from port FF
-    jz R1, DONE         ; stop when 0 is read
+    load R1, 0(RE)      ; lee el siguiente entero desde el puerto FF
+    jz R1, DONE         ; detiene al leer 0
     add R0, R0, R1      ; R0 = R0 + R1
-    jz RF, LOOP         ; unconditional jump (RF is hardwired 0)
+    jz RF, LOOP         ; salto incondicional (RF está cableado a 0)
 DONE:
-    store R0, 0(RE)     ; output final sum to port FF
+    store R0, 0(RE)     ; emite la suma final al puerto FF
     hlt
 `,
   },
   {
     id: 'multiply',
-    title: 'Shift-and-Add Multiply',
+    title: 'Multiplicación por desplazamiento y suma',
     description:
-      'Reads two positive integers from port 0xFF and multiplies them using shift-and-add without a multiply opcode.',
+      'Lee dos enteros positivos desde el puerto 0xFF y los multiplica por desplazamiento y suma sin instrucción de multiplicación.',
     ioPort: 0xFF,
-    source: `; Shift-and-Add Multiplier
-; Reads two positive integers from port FF, computes product in R0, outputs result.
+    source: `; Multiplicador por desplazamiento y suma
+; Lee dos enteros positivos desde el puerto FF, calcula el producto en R0 y emite el resultado.
 .org 00
 START:
-    lda RE, FF          ; RE = FF (I/O port)
-    lda R1, 01          ; R1 = 01 (shift and bit-test constant)
-    lda R0, 00          ; R0 = 0 (product accumulator)
-    load R2, 0(RE)      ; R2 = multiplicand
-    load R3, 0(RE)      ; R3 = multiplier
+    lda RE, FF          ; RE = FF (puerto de E/S)
+    lda R1, 01          ; R1 = 01 (constante de desplazamiento y prueba de bit)
+    lda R0, 00          ; R0 = 0 (acumulador del producto)
+    load R2, 0(RE)      ; R2 = multiplicando
+    load R3, 0(RE)      ; R3 = multiplicador
 LOOP:
-    jz R3, DONE         ; done when multiplier reaches 0
-    and R4, R3, R1      ; test bit 0 of multiplier
-    jz R4, SKIP_ADD     ; skip add if bit 0 is 0
-    add R0, R0, R2      ; product += multiplicand
+    jz R3, DONE         ; termina cuando el multiplicador llega a 0
+    and R4, R3, R1      ; prueba el bit 0 del multiplicador
+    jz R4, SKIP_ADD     ; omite la suma si el bit 0 es 0
+    add R0, R0, R2      ; producto += multiplicando
 SKIP_ADD:
-    lsh R2, R2, R1      ; multiplicand <<= 1
-    rsh R3, R3, R1      ; multiplier >>= 1
-    jz RF, LOOP         ; next bit
+    lsh R2, R2, R1      ; multiplicando <<= 1
+    rsh R3, R3, R1      ; multiplicador >>= 1
+    jz RF, LOOP         ; siguiente bit
 DONE:
-    store R0, 0(RE)     ; output product to port FF
+    store R0, 0(RE)     ; emite el producto al puerto FF
     hlt
 `,
   },
   {
     id: 'stack-subroutine',
-    title: 'Stack Subroutine',
+    title: 'Subrutina con pila',
     description:
-      'Maintains a descending software stack in RE starting at 0xFE (port 0xFF free for I/O) and calls a doubling subroutine twice.',
+      'Mantiene una pila por software descendente en RE desde 0xFE (puerto 0xFF libre para E/S) y llama dos veces a una subrutina que duplica el valor.',
     ioPort: 0xFF,
-    source: `; Stack-Based Subroutine Demo
-; Uses RE as a descending stack pointer at FE; port FF handles I/O.
-; Calls DOUBLE twice on R0 = 5 -> 10 -> 20, then outputs 20.
+    source: `; Demo de subrutina con pila
+; Usa RE como puntero de pila descendente en FE; el puerto FF maneja la E/S.
+; Llama a DOUBLE dos veces sobre R0 = 5 -> 10 -> 20 y luego emite 20.
 .org 00
 MAIN:
-    lda RE, FE          ; RE = stack pointer (FE is free RAM)
-    lda RD, FF          ; RD = I/O port address
-    lda R0, 05          ; R0 = initial value (5)
-    call R1, DOUBLE     ; 1st call -> R0 = 10
-    call R1, DOUBLE     ; 2nd call -> R0 = 20
-    store R0, 0(RD)     ; output final result (20) to port FF
+    lda RE, FE          ; RE = puntero de pila (FE es RAM libre)
+    lda RD, FF          ; RD = dirección del puerto de E/S
+    lda R0, 05          ; R0 = valor inicial (5)
+    call R1, DOUBLE     ; 1.ª llamada -> R0 = 10
+    call R1, DOUBLE     ; 2.ª llamada -> R0 = 20
+    store R0, 0(RD)     ; emite el resultado final (20) al puerto FF
     hlt
 
 DOUBLE:
-    store R1, 0(RE)     ; push return address at SP
+    store R1, 0(RE)     ; apila la dirección de retorno en SP
     dec RE              ; SP--
     add R0, R0, R0      ; R0 = R0 * 2
     inc RE              ; SP++
-    load R1, 0(RE)      ; pop return address from SP
-    jmp R1              ; return to caller
+    load R1, 0(RE)      ; desapila la dirección de retorno desde SP
+    jmp R1              ; retorna al llamador
 `,
   },
   {
     id: 'recursive-countdown',
-    title: 'Recursive Countdown',
+    title: 'Cuenta regresiva recursiva',
     description:
-      'Counts down recursively using return addresses pushed onto the RE stack, loads a marker value at the base case, and unwinds.',
+      'Cuenta hacia atrás de forma recursiva apilando direcciones de retorno en la pila RE, carga un valor marcador en el caso base y desenrolla la pila.',
     ioPort: 0xFF,
-    source: `; Recursive Countdown
-; Recurses from R2 = 4 to 0, saving return addresses on the RE stack.
-; Outputs 4, 3, 2, 1 on descent, loads marker 42 at base case, unwinds, outputs 42.
+    source: `; Cuenta regresiva recursiva
+; Hace recursión desde R2 = 4 hasta 0, guardando las direcciones de retorno en la pila RE.
+; Emite 4, 3, 2, 1 al descender, carga el marcador 42 en el caso base, desenrolla y emite 42.
 .org 00
 MAIN:
-    lda RE, FE          ; RE = stack pointer
-    lda RD, FF          ; RD = I/O port address
-    lda R2, 04          ; R2 = initial countdown depth
-    call R1, COUNTDOWN  ; start recursion
-    store R0, 0(RD)     ; output base-case marker (42)
+    lda RE, FE          ; RE = puntero de pila
+    lda RD, FF          ; RD = dirección del puerto de E/S
+    lda R2, 04          ; R2 = profundidad inicial de la cuenta regresiva
+    call R1, COUNTDOWN  ; inicia la recursión
+    store R0, 0(RD)     ; emite el marcador del caso base (42)
     hlt
 
 COUNTDOWN:
-    store R1, 0(RE)     ; push return address
+    store R1, 0(RE)     ; apila la dirección de retorno
     dec RE              ; SP--
-    jz R2, BASE         ; base case when R2 == 0
-    store R2, 0(RD)     ; emit current depth
-    dec R2              ; depth - 1
-    call R1, COUNTDOWN  ; recursive call
-    jz RF, RETURN       ; unwind frame
+    jz R2, BASE         ; caso base cuando R2 == 0
+    store R2, 0(RD)     ; emite la profundidad actual
+    dec R2              ; profundidad - 1
+    call R1, COUNTDOWN  ; llamada recursiva
+    jz RF, RETURN       ; desenrolla el marco
 
 BASE:
-    lda R0, 42          ; base-case marker value
+    lda R0, 42          ; valor marcador del caso base
 
 RETURN:
     inc RE              ; SP++
-    load R1, 0(RE)      ; pop return address
-    jmp R1              ; return to caller
+    load R1, 0(RE)      ; desapila la dirección de retorno
+    jmp R1              ; retorna al llamador
 `,
   },
   {
     id: 'relocation-demo',
-    title: 'Relocation Demo',
+    title: 'Demo de relocalización',
     description:
-      'Uses an absolute call at 0x00 and an absolute lda label reference so relocating to base 0x40 produces identical output.',
+      'Usa un call absoluto en 0x00 y una referencia absoluta de etiqueta con lda para que relocalizar a la base 0x40 produzca una salida idéntica.',
     ioPort: 0xFF,
-    source: `; Relocation Demo
-; Places an absolute call at 00 and loads a data label with lda.
-; Relocating to base 40 and running from PC = 40 yields identical output (42).
+    source: `; Demo de relocalización
+; Coloca un call absoluto en 00 y carga una etiqueta de datos con lda.
+; Relocalizar a la base 40 y ejecutar desde PC = 40 produce una salida idéntica (42).
 .org 00
 START:
-    call R1, COMPUTE    ; 00: absolute call (relocatable)
-    lda RE, FF          ; 02: I/O port constant (not relocated)
-    store R0, 0(RE)     ; 04: output computed sum (42)
-    hlt                 ; 06: halt
+    call R1, COMPUTE    ; 00: call absoluto (relocalizable)
+    lda RE, FF          ; 02: constante de puerto de E/S (no relocalizada)
+    store R0, 0(RE)     ; 04: emite la suma calculada (42)
+    hlt                 ; 06: detener
 
 COMPUTE:
-    lda R2, DATA        ; 08: absolute data pointer (relocatable)
-    load R3, 0(R2)      ; 0A: load first byte (19)
-    load R4, 1(R2)      ; 0C: load second byte (23)
+    lda R2, DATA        ; 08: puntero de datos absoluto (relocalizable)
+    load R3, 0(R2)      ; 0A: carga el primer byte (19)
+    load R4, 1(R2)      ; 0C: carga el segundo byte (23)
     add R0, R3, R4      ; 0E: R0 = 19 + 23 = 42
-    jmp R1              ; 10: return to caller
+    jmp R1              ; 10: retorna al llamador
 
 DATA:
-    .byte 13, 17        ; 12..13: operands (19, 23 dec)
+    .byte 13, 17        ; 12..13: operandos (19, 23 dec)
 `,
   },
 ];
