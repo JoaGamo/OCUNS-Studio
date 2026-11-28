@@ -131,3 +131,7 @@ Al ser una aplicación 100% client-side sin backend, el despliegue consiste en s
 Desarrollado por **Joaquín Gamonal**, estudiante de Ingeniería en Sistemas de la Universidad Nacional del Sur (UNS).
 
 Basado en la arquitectura educativa OCUNS creada por Pablo M. Davicino, Alejandro G. Stankevicius y Rafael B. García (CACIC 2011, UNS).
+
+## Licencia
+
+Licensed under MIT, including all previous versions of this repository.
