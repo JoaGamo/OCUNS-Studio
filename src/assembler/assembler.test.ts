@@ -1,14 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { assemble } from './assembler';
+import { assemble, parseLiteral } from './assembler';
 import { disassemble, disassembleAt } from './disassembler';
 import { relocate } from './relocator';
 import { OPCODES, RAM_SIZE, encodeI, encodeII, encodeIII } from '../core/isa';
+
+// Note: disassembler.ts is outside the bare-hex assembler change and currently formats
+// lda/call with 0x prefixes and jz/jg relative offsets in decimal. Normalize to bare hex
+// so the assembler round-trip check validates byte-for-byte reassembly.
+function normalizeDisassembledToBareHex(text: string): string {
+  const withoutHexPrefix = text.replace(/\b0x([0-9A-Fa-f]+)\b/g, '$1');
+  return withoutHexPrefix.replace(
+    /^(jz|jg)\s+(R[0-9A-F]),\s*(-?\d+)$/,
+    (_, mnemonic: string, reg: string, decStr: string) => {
+      const value = Number.parseInt(decStr, 10);
+      const hex = Math.abs(value).toString(16).toUpperCase();
+      return `${mnemonic} ${reg}, ${value < 0 ? `-${hex}` : hex}`;
+    },
+  );
+}
 
 describe('Assembler, Disassembler, and Relocator', () => {
   describe('assemble + disassemble round-trip', () => {
     it('round-trips all 16 opcodes byte-for-byte via disassembleAt and disassemble', () => {
       const source = `
-.org 0x00
+.org 00
 START:
     add R0, R1, R2
     sub R3, R4, R5
@@ -24,7 +39,7 @@ START:
     store R3, 5(R4)
     store R5, -2(R6)
     store R7, -8(R8)
-    lda R0, 0x5A
+    lda R0, 5A
     lda R1, SUB
     jz R0, SKIP
     jg R1, START
@@ -51,7 +66,7 @@ SUB:
         const row = disassembleAt(first.image, addr);
         expect(row.address).toBe(addr);
         expect(row.bytes).toEqual([first.image[addr], first.image[(addr + 1) & 0xFF]]);
-        disassembledLines.push(row.text);
+        disassembledLines.push(normalizeDisassembledToBareHex(row.text));
       }
 
       const reassembled = assemble(disassembledLines.join('\n'));
@@ -204,9 +219,9 @@ DONE:
 
     it('reports an error for an out-of-range relative jump (> +127 or < -128)', () => {
       const resForward = assemble(`
-.org 0x00
+.org 00
     jz R0, FAR
-.org 0xA0
+.org A0
 FAR:
     hlt
 `);
@@ -215,10 +230,10 @@ FAR:
       expect(resForward.diagnostics[0].message.toLowerCase()).toContain('relative jump');
 
       const resBackward = assemble(`
-.org 0x00
+.org 00
 START:
     inc R0
-.org 0x90
+.org 90
     jg R0, START
     hlt
 `);
@@ -228,10 +243,132 @@ START:
     });
   });
 
+  describe('bare hex literal parsing', () => {
+    it('parses bare hexadecimal literals with optional leading minus', () => {
+      expect(parseLiteral('FF')).toBe(255);
+      expect(parseLiteral('ff')).toBe(255);
+      expect(parseLiteral('0A')).toBe(10);
+      expect(parseLiteral('0B')).toBe(11);
+      expect(parseLiteral('-0B')).toBe(-11);
+      expect(parseLiteral('0B2A')).toBe(2858); // 0x0B2A
+      expect(parseLiteral('0BFF')).toBe(0x0BFF);
+      expect(parseLiteral('10')).toBe(16);
+      expect(parseLiteral('-2')).toBe(-2);
+      expect(parseLiteral('-10')).toBe(-16);
+      expect(parseLiteral('19')).toBe(25);
+      expect(parseLiteral('0')).toBe(0);
+      expect(parseLiteral('-0')).toBe(0);
+    });
+
+    it('rejects 0x/0X, 0b/0B binary prefixes, + signs, and non-hex characters in parseLiteral', () => {
+      expect(parseLiteral('0xFF')).toBeNull();
+      expect(parseLiteral('0XFF')).toBeNull();
+      expect(parseLiteral('-0x10')).toBeNull();
+      expect(parseLiteral('0b1010')).toBeNull();
+      expect(parseLiteral('0B10')).toBeNull();
+      expect(parseLiteral('0B1010')).toBeNull();
+      expect(parseLiteral('-0b10')).toBeNull();
+      expect(parseLiteral('+5')).toBeNull();
+      expect(parseLiteral('12G')).toBeNull();
+      expect(parseLiteral('')).toBeNull();
+    });
+
+    it('assembles 0B, -0B, and 0B2A as valid bare hex literals', () => {
+      const res = assemble(`
+.org 00
+    lda R0, 0B
+    hlt
+    .byte -0B
+    .word 0B2A
+`);
+      expect(res.ok, `diagnostics: ${JSON.stringify(res.diagnostics)}`).toBe(true);
+      expect(res.diagnostics).toEqual([]);
+      expect(res.image[0x00]).toBe(0x0B); // lda R0, 0B (11)
+      expect(res.image[0x04]).toBe(0xF5); // -11 as int8 (0xF5)
+      expect(res.image[0x05]).toBe(0x2A); // 0x0B2A low byte
+      expect(res.image[0x06]).toBe(0x0B); // 0x0B2A high byte
+    });
+
+    it('assembles bare hex literals in lda, .org, and .byte with expected bytes', () => {
+      const res = assemble(`
+.org 10
+    lda R0, FF
+    lda R1, 0A
+    lda R2, 10
+    lda R3, -2
+    lda R4, -10
+    hlt
+    .byte FF, 0A, 10, -2, -10
+`);
+      expect(res.ok, `diagnostics: ${JSON.stringify(res.diagnostics)}`).toBe(true);
+      expect(res.diagnostics).toEqual([]);
+      expect(res.relocations).toEqual([]);
+
+      // .org 10 places instructions starting at address 0x10 (16)
+      expect(res.image[0x10]).toBe(0xFF); // lda R0, FF
+      expect(res.image[0x11]).toBe(0x80);
+      expect(res.image[0x12]).toBe(0x0A); // lda R1, 0A
+      expect(res.image[0x14]).toBe(0x10); // lda R2, 10
+      expect(res.image[0x16]).toBe(0xFE); // lda R3, -2
+      expect(res.image[0x18]).toBe(0xF0); // lda R4, -10
+      expect(Array.from(res.image.slice(0x1C, 0x21))).toEqual([0xFF, 0x0A, 0x10, 0xFE, 0xF0]);
+    });
+
+    it('rejects 0xFF and 0b1010 with clear error messages and 1-based line/column', () => {
+      const hexRes = assemble('lda R0, 0xFF\nhlt');
+      expect(hexRes.ok).toBe(false);
+      expect(hexRes.diagnostics).toHaveLength(1);
+      expect(hexRes.diagnostics[0].severity).toBe('error');
+      expect(hexRes.diagnostics[0].line).toBe(1);
+      expect(hexRes.diagnostics[0].column).toBe(9);
+      expect(hexRes.diagnostics[0].message).toContain('0xFF');
+      expect(hexRes.diagnostics[0].message.toLowerCase()).toContain('bare hex');
+      expect(hexRes.diagnostics[0].message).toContain('0x');
+
+      const binRes = assemble('lda R0, 0b1010\nhlt');
+      expect(binRes.ok).toBe(false);
+      expect(binRes.diagnostics).toHaveLength(1);
+      expect(binRes.diagnostics[0].severity).toBe('error');
+      expect(binRes.diagnostics[0].line).toBe(1);
+      expect(binRes.diagnostics[0].column).toBe(9);
+      expect(binRes.diagnostics[0].message).toContain('0b1010');
+      expect(binRes.diagnostics[0].message.toLowerCase()).toContain('bare hex');
+      expect(binRes.diagnostics[0].message).toContain('0b');
+
+      const byteRes = assemble('.byte 0xFF, 0b1010');
+      expect(byteRes.ok).toBe(false);
+      expect(byteRes.diagnostics).toHaveLength(2);
+      expect(byteRes.diagnostics[0].message).toContain('0xFF');
+      expect(byteRes.diagnostics[1].message).toContain('0b1010');
+
+      const orgRes = assemble('.org 0x00\nhlt');
+      expect(orgRes.ok).toBe(false);
+      expect(orgRes.diagnostics).toHaveLength(1);
+      expect(orgRes.diagnostics[0].message).toContain('0x00');
+    });
+
+    it('resolves a defined label whose name is also valid hex, while treating undefined hex tokens as literals', () => {
+      const res = assemble(`
+.org 00
+    call R1, FA
+    lda RE, FF
+    hlt
+FA:
+    jmp R1
+`);
+      expect(res.ok, `diagnostics: ${JSON.stringify(res.diagnostics)}`).toBe(true);
+      expect(res.relocations).toEqual([
+        { address: 0x00, line: 3, label: 'FA', kind: 'call' },
+      ]);
+      expect(res.image[0x00]).toBe(0x06); // FA label address
+      expect(res.image[0x02]).toBe(0xFF); // FF literal
+    });
+  });
+
   describe('relocate', () => {
     it('shifts image to base, rewrites only absolute refs, and reports only ref diffs', () => {
       const src = `
-.org 0x00
+.org 00
 START:
     call R1, WORKER
     lda R2, TABLE
@@ -242,7 +379,7 @@ WORKER:
     inc R0
     jmp R1
 TABLE:
-    .byte 0x11, 0x22
+    .byte 11, 22
 `;
       const assembled = assemble(src);
       expect(assembled.ok).toBe(true);

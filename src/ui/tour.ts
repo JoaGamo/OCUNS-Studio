@@ -34,7 +34,7 @@ export const GUIDE_STEPS: readonly DriveStep[] = [
     popover: {
       title: 'Entrada, salida y memoria',
       description:
-        'El puerto 0xFF es E/S mapeada en memoria: la salida aparece acá en varios formatos, la entrada se habilita cuando el estado es WAITING_INPUT y la grilla de RAM muestra cada byte.',
+        'El puerto FF es E/S mapeada en memoria: la salida aparece acá en varios formatos, la entrada se habilita cuando el estado es WAITING_INPUT y la grilla de RAM muestra cada byte.',
       side: 'left',
     },
   },
