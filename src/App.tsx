@@ -13,6 +13,7 @@ import { PRESETS } from './presets';
 import ControlBar from './ui/ControlBar';
 import Datapath from './ui/Datapath';
 import Editor from './ui/Editor';
+import Footer from './ui/Footer';
 import IoConsole from './ui/IoConsole';
 import type { IoFormatFlags } from './ui/IoConsole';
 import ObjectCode from './ui/ObjectCode';
@@ -703,6 +704,8 @@ export default function App() {
         formats={ioFormats}
         onToggleFormat={handleToggleIoFormat}
       />
+
+      <Footer />
     </div>
   );
 }
