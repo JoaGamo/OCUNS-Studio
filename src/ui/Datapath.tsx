@@ -154,7 +154,10 @@ export function busPulseSegment(
     if (trace.controlSignals.includes('ALU_EA')) {
       return makeSegment(ADDR_ANCHORS.ALU, ADDR_ANCHORS.RAM, y);
     }
-    if (trace.phase === 'WRITEBACK' && trace.controlSignals.includes('PC_WRITE')) {
+    if (
+      (trace.phase === 'WRITEBACK' && trace.controlSignals.includes('PC_WRITE')) ||
+      (trace.phase === 'EXECUTE' && trace.controlSignals.includes('REG_OUT'))
+    ) {
       const fromX = resolveAnchor(ADDR_ANCHORS, trace.sourceNode);
       const toX = resolveAnchor(ADDR_ANCHORS, trace.targetNode);
       if (fromX !== null && toX !== null) {

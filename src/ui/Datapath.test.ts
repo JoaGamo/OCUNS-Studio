@@ -89,6 +89,26 @@ describe('busPulseSegment', () => {
     });
   });
 
+  it('routes EXECUTE jmp right-to-left on both address and data buses (REGS→PC)', () => {
+    const jmpExec = makeTrace({
+      phase: 'EXECUTE',
+      addressBus: 0x20,
+      dataBus: 0x20,
+      controlSignals: ['REG_OUT'],
+      sourceNode: 'REGS',
+      targetNode: 'PC',
+    });
+
+    expect(busPulseSegment('address', jmpExec)).toEqual({
+      path: 'M 410 38 L 112 38',
+      local: false,
+    });
+    expect(busPulseSegment('data', jmpExec)).toEqual({
+      path: 'M 410 286 L 112 286',
+      local: false,
+    });
+  });
+
   it('routes WRITEBACK jmp right-to-left on both address and data buses (REGS→PC)', () => {
     const jmpWb = makeTrace({
       phase: 'WRITEBACK',
