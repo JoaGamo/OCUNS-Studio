@@ -1,7 +1,7 @@
 export const GITHUB_URL = 'https://github.com/JoaGamo';
 export const FOOTER_PREFIX = 'Hecho por ';
 export const AUTHOR = 'Joaquín Gamonal';
-export const FOOTER_SUFFIX = ', Estudiante de Ing. Sistemas (UNS)';
+export const FOOTER_SUFFIX = ', Est. Ing. Sistemas (UNS) · CACIC 2011 · 2026';
 export const FOOTER_TEXT = `${FOOTER_PREFIX}${AUTHOR}${FOOTER_SUFFIX}`;
 
 export default function Footer() {

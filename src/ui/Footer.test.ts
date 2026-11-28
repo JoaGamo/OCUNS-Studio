@@ -19,7 +19,7 @@ describe('OCUNS Studio attribution footer constants', () => {
   it('exports the exact attribution copy composed from shared parts', () => {
     expect(FOOTER_TEXT).toBe(`${FOOTER_PREFIX}${AUTHOR}${FOOTER_SUFFIX}`);
     expect(FOOTER_TEXT).toBe(
-      'Hecho por Joaquín Gamonal, Estudiante de Ing. Sistemas (UNS)',
+      'Hecho por Joaquín Gamonal, Est. Ing. Sistemas (UNS) · CACIC 2011 · 2026',
     );
   });
 
@@ -27,10 +27,12 @@ describe('OCUNS Studio attribution footer constants', () => {
     expect(GITHUB_URL).toBe('https://github.com/JoaGamo');
   });
 
-  it('includes the author name, degree program, and university', () => {
+  it('includes the author name, degree program, university, and CACIC/year metadata', () => {
     expect(FOOTER_TEXT).toContain('Joaquín Gamonal');
-    expect(FOOTER_TEXT).toContain('Estudiante de Ing. Sistemas');
+    expect(FOOTER_TEXT).toContain('Est. Ing. Sistemas');
     expect(FOOTER_TEXT).toContain('UNS');
+    expect(FOOTER_TEXT).toContain('CACIC 2011');
+    expect(FOOTER_TEXT).toContain('2026');
   });
 });
 
