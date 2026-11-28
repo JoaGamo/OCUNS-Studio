@@ -1,7 +1,8 @@
 export const GITHUB_URL = 'https://github.com/JoaGamo';
-
-export const FOOTER_TEXT =
-  'Hecho por Joaquín Gamonal, Estudiante de Ing. Sistemas (UNS)';
+export const FOOTER_PREFIX = 'Hecho por ';
+export const AUTHOR = 'Joaquín Gamonal';
+export const FOOTER_SUFFIX = ', Estudiante de Ing. Sistemas (UNS)';
+export const FOOTER_TEXT = `${FOOTER_PREFIX}${AUTHOR}${FOOTER_SUFFIX}`;
 
 export default function Footer() {
   return (
@@ -100,7 +101,7 @@ export default function Footer() {
       </svg>
 
       <p className="ocuns-footer__copy">
-        {'Hecho por '}
+        {FOOTER_PREFIX}
         <a
           data-testid="ocuns-footer-github"
           className="ocuns-footer__link"
@@ -109,9 +110,9 @@ export default function Footer() {
           rel="noopener noreferrer"
           aria-label="Joaquín Gamonal en GitHub (se abre en una nueva pestaña)"
         >
-          Joaquín Gamonal
+          {AUTHOR}
         </a>
-        {', Estudiante de Ing. Sistemas (UNS)'}
+        {FOOTER_SUFFIX}
       </p>
     </footer>
   );

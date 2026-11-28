@@ -536,6 +536,18 @@ a {
   }
 }
 
+@media (max-width: 360px) {
+  .ocuns-footer {
+    padding: 8px 10px;
+    white-space: normal;
+  }
+
+  .ocuns-footer__copy {
+    white-space: normal;
+    line-height: 1.45;
+  }
+}
+
 /* Datapath Board & SVG Styling */
 .datapath-shell {
   display: flex;
