@@ -8,6 +8,7 @@ import { RAM_SIZE, ZERO_REG, formatHex8, wrap8 } from './core/isa';
 import type { CpuState, MicroStepTrace } from './core/types';
 import { useCpuClock } from './hooks/useCpuClock';
 import type { ClockRate } from './hooks/useCpuClock';
+import { useOcunsGuide } from './hooks/useOcunsGuide';
 import { PRESETS } from './presets';
 import ControlBar from './ui/ControlBar';
 import Datapath from './ui/Datapath';
@@ -479,6 +480,7 @@ export default function App() {
   };
 
   useCpuClock(running, clockHz, handleStepMicro);
+  const { startGuide } = useOcunsGuide();
 
   // Derived view models (pure, no effects)
   const currentLine = lineForPc(cpuState.pc);
@@ -524,6 +526,7 @@ export default function App() {
         onSelectPreset={handleSelectPreset}
         onAssemble={handleAssemble}
         onReset={handleReset}
+        onOpenGuide={startGuide}
         onStepBackMicro={handleStepBackMicro}
         onStepBackInst={handleStepBackInst}
         onStepMicro={handleStepMicro}
