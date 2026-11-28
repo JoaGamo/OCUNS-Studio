@@ -34,7 +34,7 @@ Para mantener consistencia entre la especificación, el ensamblador y la simulac
 
 - **Ensamblador de dos pasadas**: soporte para literales hex sin prefijo, etiquetas, comentarios con `;`, directivas `.org`, `.byte` y `.word`, tabla de símbolos y mapa de fuente (línea a dirección y viceversa).
 - **Herramientas de análisis**: relocador de código objeto y desensamblador integrado.
-- **Depuración interactiva**: breakpoints por dirección/línea y edición en caliente de celdas de RAM y registros.
+- **Depuración interactiva**: breakpoints por línea del editor y edición en caliente de celdas de RAM y registros.
 - **Presets verificados**: 5 programas listos para cargar y probar (*Adder*, *Shift-and-Add Multiply*, *Stack Subroutine*, *Recursive Countdown* y *Relocation Demo*).
 - **Interfaz y guía**: interfaz oscura tipo banco de instrumentos con una guía integrada de 4 pasos en español construida con Driver.js.
 
