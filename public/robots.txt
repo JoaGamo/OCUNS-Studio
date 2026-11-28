@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ocuns.host.gamopc.com.ar/sitemap.xml
+Sitemap: https://ocuns.gamopc.com.ar/sitemap.xml
