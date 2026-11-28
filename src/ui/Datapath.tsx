@@ -76,6 +76,152 @@ const ADDR_BUS_PATH = 'M 112 38 L 732 38';
 const DATA_BUS_PATH = 'M 112 286 L 732 286';
 const CTRL_BUS_PATH = 'M 120 524 L 732 524';
 
+export type BusKind = 'address' | 'data' | 'control';
+
+export interface BusPulseSegment {
+  path: string;
+  local: boolean;
+}
+
+const BUS_Y: Record<BusKind, number> = {
+  address: 38,
+  data: 286,
+  control: 524,
+};
+
+const DEFAULT_BUS_PATHS: Record<BusKind, string> = {
+  address: ADDR_BUS_PATH,
+  data: DATA_BUS_PATH,
+  control: CTRL_BUS_PATH,
+};
+
+const ADDR_ANCHORS: Record<BlockId, number> = {
+  PC: 112,
+  IR: 404,
+  ALU: 404,
+  REGS: 410,
+  RAM: 732,
+  IO: 732,
+  CONTROL: 120,
+};
+
+const DATA_ANCHORS: Record<BlockId, number> = {
+  PC: 112,
+  IR: 112,
+  ALU: 320,
+  REGS: 410,
+  RAM: 692,
+  IO: 692,
+  CONTROL: 120,
+};
+
+const CTRL_ANCHORS: Record<BlockId, number> = {
+  CONTROL: 120,
+  REGS: 410,
+  IO: 732,
+  RAM: 732,
+  ALU: 320,
+  PC: 112,
+  IR: 404,
+};
+
+const LOCAL_PULSE_THRESHOLD = 12;
+
+function resolveAnchor(anchors: Record<BlockId, number>, node: string | null): number | null {
+  if (node !== null && Object.prototype.hasOwnProperty.call(anchors, node)) {
+    return anchors[node as BlockId];
+  }
+  return null;
+}
+
+function makeSegment(fromX: number, toX: number, y: number): BusPulseSegment {
+  return {
+    path: `M ${fromX} ${y} L ${toX} ${y}`,
+    local: Math.abs(toX - fromX) < LOCAL_PULSE_THRESHOLD,
+  };
+}
+
+export function busPulseSegment(
+  bus: BusKind,
+  trace: DatapathTraceView,
+): BusPulseSegment {
+  const y = BUS_Y[bus];
+
+  if (bus === 'address') {
+    if (trace.phase === 'FETCH_LOW' || trace.phase === 'FETCH_HIGH') {
+      return makeSegment(ADDR_ANCHORS.PC, ADDR_ANCHORS.RAM, y);
+    }
+    if (trace.controlSignals.includes('ALU_EA')) {
+      return makeSegment(ADDR_ANCHORS.ALU, ADDR_ANCHORS.RAM, y);
+    }
+    if (trace.phase === 'WRITEBACK' && trace.controlSignals.includes('PC_WRITE')) {
+      const fromX = resolveAnchor(ADDR_ANCHORS, trace.sourceNode);
+      const toX = resolveAnchor(ADDR_ANCHORS, trace.targetNode);
+      if (fromX !== null && toX !== null) {
+        return makeSegment(fromX, toX, y);
+      }
+      return { path: DEFAULT_BUS_PATHS.address, local: false };
+    }
+    return makeSegment(ADDR_ANCHORS.PC, ADDR_ANCHORS.RAM, y);
+  }
+
+  if (bus === 'data') {
+    const fromX = resolveAnchor(DATA_ANCHORS, trace.sourceNode);
+    const toX = resolveAnchor(DATA_ANCHORS, trace.targetNode);
+    if (fromX !== null && toX !== null) {
+      return makeSegment(fromX, toX, y);
+    }
+    return { path: DEFAULT_BUS_PATHS.data, local: false };
+  }
+
+  // Control bus
+  if (trace.sourceNode !== null && trace.sourceNode === trace.targetNode) {
+    const anchor = resolveAnchor(CTRL_ANCHORS, trace.sourceNode);
+    if (anchor !== null) {
+      return makeSegment(anchor, anchor, y);
+    }
+    return { path: DEFAULT_BUS_PATHS.control, local: false };
+  }
+
+  if (trace.targetNode === 'CONTROL' && trace.sourceNode !== 'CONTROL') {
+    const fromX = resolveAnchor(CTRL_ANCHORS, trace.sourceNode);
+    if (fromX !== null) {
+      return makeSegment(fromX, CTRL_ANCHORS.CONTROL, y);
+    }
+    return { path: DEFAULT_BUS_PATHS.control, local: false };
+  }
+
+  const toX = resolveAnchor(CTRL_ANCHORS, trace.targetNode);
+  if (toX !== null) {
+    return makeSegment(CTRL_ANCHORS.CONTROL, toX, y);
+  }
+  return { path: DEFAULT_BUS_PATHS.control, local: false };
+}
+
+interface PulseMetadata {
+  direction: 'ltr' | 'rtl' | 'local';
+  fromX: string;
+  toX: string;
+}
+
+const SEGMENT_PATH_RE = /^M\s+(-?\d+(?:\.\d+)?)\s+\S+\s+L\s+(-?\d+(?:\.\d+)?)\s+\S+$/;
+
+function getPulseMetadata(segment: BusPulseSegment): PulseMetadata {
+  const match = SEGMENT_PATH_RE.exec(segment.path);
+  const fromNum = match ? Number(match[1]) : 0;
+  const toNum = match ? Number(match[2]) : 0;
+  const direction: 'ltr' | 'rtl' | 'local' = segment.local
+    ? 'local'
+    : fromNum > toNum
+      ? 'rtl'
+      : 'ltr';
+  return {
+    direction,
+    fromX: match ? match[1] : '0',
+    toX: match ? match[2] : '0',
+  };
+}
+
 function subscribeReducedMotion(callback: () => void): () => void {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return () => {};
@@ -228,6 +374,17 @@ export default function Datapath({
       ? 'DESACTIVADO'
       : 'EN ESPERA';
 
+  const addrPulse =
+    addrActive && animatePulses && trace ? busPulseSegment('address', trace) : null;
+  const dataPulse =
+    dataActive && animatePulses && trace ? busPulseSegment('data', trace) : null;
+  const ctrlPulse =
+    ctrlActive && animatePulses && trace ? busPulseSegment('control', trace) : null;
+
+  const addrPulseMeta = addrPulse ? getPulseMetadata(addrPulse) : null;
+  const dataPulseMeta = dataPulse ? getPulseMetadata(dataPulse) : null;
+  const ctrlPulseMeta = ctrlPulse ? getPulseMetadata(ctrlPulse) : null;
+
   return (
     <div className="datapath-shell">
       <div className="bench-panel__header brushed-surface">
@@ -303,15 +460,22 @@ export default function Datapath({
                   : 'dp-bus-path dp-bus-path--addr'
               }
             />
-            {addrActive && animatePulses ? (
+            {addrPulse && addrPulseMeta ? (
               <circle
                 key={`addr-${stepSeq}`}
                 cx="0"
                 cy="0"
                 r="5.5"
-                className="dp-bus-pulse dp-bus-pulse--addr"
+                data-direction={addrPulseMeta.direction}
+                data-pulse-from={addrPulseMeta.fromX}
+                data-pulse-to={addrPulseMeta.toX}
+                className={
+                  addrPulse.local
+                    ? 'dp-bus-pulse dp-bus-pulse--addr dp-bus-pulse--local'
+                    : 'dp-bus-pulse dp-bus-pulse--addr'
+                }
                 style={{
-                  offsetPath: `path('${ADDR_BUS_PATH}')`,
+                  offsetPath: `path('${addrPulse.path}')`,
                   ['--dp-pulse-ms' as string]: `${pulseDurationMs}ms`,
                 }}
               />
@@ -350,15 +514,22 @@ export default function Datapath({
                   : 'dp-bus-path dp-bus-path--data'
               }
             />
-            {dataActive && animatePulses ? (
+            {dataPulse && dataPulseMeta ? (
               <circle
                 key={`data-${stepSeq}`}
                 cx="0"
                 cy="0"
                 r="5.5"
-                className="dp-bus-pulse dp-bus-pulse--data"
+                data-direction={dataPulseMeta.direction}
+                data-pulse-from={dataPulseMeta.fromX}
+                data-pulse-to={dataPulseMeta.toX}
+                className={
+                  dataPulse.local
+                    ? 'dp-bus-pulse dp-bus-pulse--data dp-bus-pulse--local'
+                    : 'dp-bus-pulse dp-bus-pulse--data'
+                }
                 style={{
-                  offsetPath: `path('${DATA_BUS_PATH}')`,
+                  offsetPath: `path('${dataPulse.path}')`,
                   ['--dp-pulse-ms' as string]: `${pulseDurationMs}ms`,
                 }}
               />
@@ -397,15 +568,22 @@ export default function Datapath({
                   : 'dp-bus-path dp-bus-path--ctrl'
               }
             />
-            {ctrlActive && animatePulses ? (
+            {ctrlPulse && ctrlPulseMeta ? (
               <circle
                 key={`ctrl-${stepSeq}`}
                 cx="0"
                 cy="0"
                 r="5"
-                className="dp-bus-pulse dp-bus-pulse--ctrl"
+                data-direction={ctrlPulseMeta.direction}
+                data-pulse-from={ctrlPulseMeta.fromX}
+                data-pulse-to={ctrlPulseMeta.toX}
+                className={
+                  ctrlPulse.local
+                    ? 'dp-bus-pulse dp-bus-pulse--ctrl dp-bus-pulse--local'
+                    : 'dp-bus-pulse dp-bus-pulse--ctrl'
+                }
                 style={{
-                  offsetPath: `path('${CTRL_BUS_PATH}')`,
+                  offsetPath: `path('${ctrlPulse.path}')`,
                   ['--dp-pulse-ms' as string]: `${pulseDurationMs}ms`,
                 }}
               />

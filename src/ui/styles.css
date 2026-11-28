@@ -637,6 +637,29 @@ a {
   animation: ocuns-bus-travel var(--dp-pulse-ms, 420ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes ocuns-bus-local {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.75);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+.dp-bus-pulse--local {
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ocuns-bus-local var(--dp-pulse-ms, 420ms) ease-out forwards;
+}
+
 .dp-bus-pulse--addr {
   fill: var(--bus-addr-bright);
   stroke: #0b0d10;
@@ -705,7 +728,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dp-bus-pulse {
+  .dp-bus-pulse,
+  .dp-bus-pulse--local {
     animation: none !important;
     transition: none !important;
   }
