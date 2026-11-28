@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/core/alu.test.ts","./src/core/alu.ts","./src/core/cpu.test.ts","./src/core/cpu.ts","./src/core/isa.test.ts","./src/core/isa.ts","./src/core/types.ts"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/main.tsx","./src/assembler/assembler.ts","./src/core/alu.test.ts","./src/core/alu.ts","./src/core/cpu.test.ts","./src/core/cpu.ts","./src/core/isa.test.ts","./src/core/isa.ts","./src/core/types.ts"],"version":"5.9.3"}

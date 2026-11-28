@@ -8,7 +8,7 @@ Stable selectors:
 | --- | --- | --- |
 | Base slider | `ocuns-relocation-base` | Range 0x00..0xE0, step 1. |
 | Base readout | `ocuns-relocation-base-value` | `0xNN`. |
-| Relocation refs table | `ocuns-relocation-refs` | Rows for `call label` and `lda label`. |
+| Relocation refs table | `ocuns-relocation-refs` | Rows for `call label` and `lda label`; address = instruction address (little-endian low byte). |
 | Diff rows | `ocuns-relocation-diff-N` | `address: 0xNN -> 0xMM`. |
 | Apply/Reload | `ocuns-relocation-apply` | Loads relocated image at base and sets PC = base. |
 | Warning | `ocuns-relocation-warning` | Shown when a relocated address would overflow 0xFF. |
