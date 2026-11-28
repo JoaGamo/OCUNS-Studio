@@ -103,7 +103,7 @@ export default function ObjectCode({
             <th className="py-1.5 px-2 etched-label font-semibold">Dir</th>
             <th
               className="py-1.5 px-2 etched-label font-semibold"
-              title="Palabra de 16 bits (byte alto / byte bajo); almacenada little-endian en RAM"
+              title="Bytes en memoria little-endian: byte bajo en addr, byte alto en addr+1"
             >
               Bytes
             </th>
@@ -133,9 +133,9 @@ export default function ObjectCode({
                 <td
                   className="py-1 px-2 whitespace-nowrap"
                   style={{ color: isPc ? 'var(--bus-addr-bright)' : 'var(--bus-data-bright)' }}
-                  title={`RAM[${formatHex8(row.address, true)}]=${formatHex8(lowByte)} · RAM[${formatHex8(row.address + 1, true)}]=${formatHex8(highByte)}`}
+                  title={`Little-endian: byte bajo en ${formatHex8(row.address, true)}=${formatHex8(lowByte)}, byte alto en ${formatHex8(row.address + 1, true)}=${formatHex8(highByte)} (palabra 0x${formatHex8(highByte)}${formatHex8(lowByte)})`}
                 >
-                  {`${formatHex8(highByte)} ${formatHex8(lowByte)}`}
+                  {`${formatHex8(lowByte)} ${formatHex8(highByte)}`}
                 </td>
                 <td className="py-1 px-2 whitespace-nowrap">
                   {row.text}
