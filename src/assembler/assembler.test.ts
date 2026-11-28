@@ -248,6 +248,10 @@ START:
       expect(parseLiteral('FF')).toBe(255);
       expect(parseLiteral('ff')).toBe(255);
       expect(parseLiteral('0A')).toBe(10);
+      expect(parseLiteral('0B')).toBe(11);
+      expect(parseLiteral('-0B')).toBe(-11);
+      expect(parseLiteral('0B2A')).toBe(2858); // 0x0B2A
+      expect(parseLiteral('0BFF')).toBe(0x0BFF);
       expect(parseLiteral('10')).toBe(16);
       expect(parseLiteral('-2')).toBe(-2);
       expect(parseLiteral('-10')).toBe(-16);
@@ -256,16 +260,33 @@ START:
       expect(parseLiteral('-0')).toBe(0);
     });
 
-    it('rejects 0x/0X, 0b/0B prefixes, + signs, and non-hex characters in parseLiteral', () => {
+    it('rejects 0x/0X, 0b/0B binary prefixes, + signs, and non-hex characters in parseLiteral', () => {
       expect(parseLiteral('0xFF')).toBeNull();
       expect(parseLiteral('0XFF')).toBeNull();
       expect(parseLiteral('-0x10')).toBeNull();
       expect(parseLiteral('0b1010')).toBeNull();
+      expect(parseLiteral('0B10')).toBeNull();
       expect(parseLiteral('0B1010')).toBeNull();
       expect(parseLiteral('-0b10')).toBeNull();
       expect(parseLiteral('+5')).toBeNull();
       expect(parseLiteral('12G')).toBeNull();
       expect(parseLiteral('')).toBeNull();
+    });
+
+    it('assembles 0B, -0B, and 0B2A as valid bare hex literals', () => {
+      const res = assemble(`
+.org 00
+    lda R0, 0B
+    hlt
+    .byte -0B
+    .word 0B2A
+`);
+      expect(res.ok, `diagnostics: ${JSON.stringify(res.diagnostics)}`).toBe(true);
+      expect(res.diagnostics).toEqual([]);
+      expect(res.image[0x00]).toBe(0x0B); // lda R0, 0B (11)
+      expect(res.image[0x04]).toBe(0xF5); // -11 as int8 (0xF5)
+      expect(res.image[0x05]).toBe(0x2A); // 0x0B2A low byte
+      expect(res.image[0x06]).toBe(0x0B); // 0x0B2A high byte
     });
 
     it('assembles bare hex literals in lda, .org, and .byte with expected bytes', () => {

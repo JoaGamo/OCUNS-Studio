@@ -16,7 +16,7 @@ Visible controls and stable selectors:
 | Symbol rows | `ocuns-symbol-NAME` | `NAME = 0xNN`. |
 
 Critical flows:
-1. Type `lda R1, 2A` → Assemble & Load → object row `0x00 2A 81 lda R1, 2A`.
+1. Type `lda R1, 2A` (bare hex source literal) → Assemble & Load → object row `0x00 2A 81 lda R1, 0x2A` (disassembled view keeps the `0x` prefix).
 2. Bad offset `load R1, 9(R2)` → diagnostics include the line and the message "offset out of [-8,+7]"; no image is loaded.
 3. Breakpoint on line 3 → Run → execution stops with the next FETCH_LOW at that line; status remains RUNNING and the line is highlighted.
 4. Step into `call sub` → the editor highlights the target line via the source map after the jump.

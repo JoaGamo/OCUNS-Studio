@@ -100,7 +100,7 @@ type ParsedStatement =
 const LABEL_RE = /^[A-Za-z_]\w*$/;
 const REG_RE = /^R([0-9]|[A-F]|1[0-5])$/;
 const PREFIXED_HEX_RE = /^-?0[xX]/;
-const PREFIXED_BIN_RE = /^-?0[bB]/;
+const PREFIXED_BIN_RE = /^-?0[bB][01]+$/;
 const BARE_HEX_RE = /^(-?)([0-9A-Fa-f]+)$/;
 
 function hex8(n: number): string {
@@ -177,7 +177,7 @@ function invalidLiteralMessage(text: string): string {
   if (/^[+-]?0[xX]/.test(text)) {
     return `Invalid literal '${text}': use bare hex (e.g. FF) without 0x prefix`;
   }
-  if (/^[+-]?0[bB]/.test(text)) {
+  if (/^[+-]?0[bB][01]+$/.test(text)) {
     return `Invalid literal '${text}': use bare hex (e.g. FF) without 0b prefix`;
   }
   return `Invalid literal '${text}': expected bare hex (e.g. FF, 0A, -2)`;
